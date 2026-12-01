@@ -1,4 +1,4 @@
-import{g as R}from"./index-r7YLy8Uv.js";var x={version:"0.0.2",commit:"3e1e804b83d2",builtAt:"2026-11-06T21:21:03.486Z"};const v=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},_=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:v(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:v(n)}:{kind:"u32",length:t.length,base64:v(n)}},M=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const i=M(e.children,n);if(i)return i}}return null},T=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(T)}),w=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>w(s,n))},P=t=>{let n=0,s=0;const e=i=>{var r;if((r=i.children)!=null&&r.length){n+=1,i.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},I=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},L=(t,n)=>{var e;const s=new Set;for(const i of t){const r=n[i];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class y extends Error{}const A=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new y("No model loaded");const i=M(t,n)||t[0];if(!i)throw new y("Node not found in assembly tree");const r=T(i),p=new Set;w(r,p);const h=L(p,e),l=[];if(h.forEach(d=>{const a=e[d];if(!(a!=null&&a.isSolid))return;const f=R(d),o=f==null?void 0:f.geometry;if(!(o!=null&&o.positions)||o.positions.length===0)return;const g={id:a.id,name:a.name||a.id,color:a.color||[.6,.6,.6],position:a.position||[0,0,0],rotation:a.rotation||[0,0,0],scale:a.scale||[1,1,1],matrix:a.matrix&&a.matrix.length>=16?Array.from(a.matrix):void 0,visible:a.visible!==!1,transparent:!!a.transparent,opacity:typeof a.opacity=="number"?a.opacity:a.transparent?.25:1,properties:a.properties?{...a.properties}:void 0,geometry:{positions:_(o.positions)}};if(o.normals&&o.normals.length>0&&(g.geometry.normals=_(o.normals)),o.indices&&o.indices.length>0){const C=o.indices instanceof Uint16Array?o.indices:new Uint32Array(o.indices.buffer,o.indices.byteOffset,o.indices.length);g.geometry.indices=_(C)}l.push(g)}),!l.length)throw new y("No renderable solid geometry found for selected node");const m=P(r),u=I(r);return{title:s||u,exportedAt:new Date().toISOString(),buildInfo:{version:x.version,commit:x.commit,builtAt:x.builtAt},rootNodeId:r.id,rootNodeName:u,tree:r,meshes:l,stats:{assemblies:m.assemblies,parts:m.parts,meshes:l.length}}},D=`/**
+import{g as I}from"./index-BuRgdUNa.js";var v={version:"0.0.2",commit:"2bc7a873ca6d",builtAt:"2026-12-01T06:35:04.149Z"};const _=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},y=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:_(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:_(n)}:{kind:"u32",length:t.length,base64:_(n)}},w=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const i=w(e.children,n);if(i)return i}}return null},A=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(A)}),E=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>E(s,n))},L=t=>{let n=0,s=0;const e=i=>{var r;if((r=i.children)!=null&&r.length){n+=1,i.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},D=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},U=(t,n)=>{var e;const s=new Set;for(const i of t){const r=n[i];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class b extends Error{}const C=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new b("No model loaded");const i=w(t,n)||t[0];if(!i)throw new b("Node not found in assembly tree");const r=A(i),f=new Set;E(r,f);const x=U(f,e),u=[],d=[],m=new Map,g=o=>{const a=m.get(o.positions);if(a!==void 0)return a;const l={positions:y(o.positions)};if(o.normals&&o.normals.length>0&&(l.normals=y(o.normals)),o.indices&&o.indices.length>0){const c=o.indices instanceof Uint16Array?o.indices:new Uint32Array(o.indices.buffer,o.indices.byteOffset,o.indices.length);l.indices=y(c)}return d.push(l),m.set(o.positions,d.length-1),d.length-1};if(x.forEach(o=>{const a=e[o];if(!(a!=null&&a.isSolid))return;const l=I(o),c=l==null?void 0:l.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P={id:a.id,name:a.name||a.id,color:a.color||[.6,.6,.6],position:a.position||[0,0,0],rotation:a.rotation||[0,0,0],scale:a.scale||[1,1,1],matrix:a.matrix&&a.matrix.length>=16?Array.from(a.matrix):void 0,visible:a.visible!==!1,transparent:!!a.transparent,opacity:typeof a.opacity=="number"?a.opacity:a.transparent?.25:1,properties:a.properties?{...a.properties}:void 0,geometryIndex:g(c)};u.push(P)}),!u.length)throw new b("No renderable solid geometry found for selected node");const h=L(r),M=D(r);return{title:s||M,exportedAt:new Date().toISOString(),buildInfo:{version:v.version,commit:v.commit,builtAt:v.builtAt},rootNodeId:r.id,rootNodeName:M,tree:r,geometries:d,meshes:u,stats:{assemblies:h.assemblies,parts:h.parts,meshes:u.length}}},B=`/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -53030,7 +53030,7 @@ if ( typeof window !== 'undefined' ) {
 }
 
 export { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DisplayP3ColorSpace, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearDisplayP3ColorSpace, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, P3Primaries, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, Rec709Primaries, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, createCanvasElement };
-`,U=`import {
+`,N=`import {
 	EventDispatcher,
 	MOUSE,
 	Quaternion,
@@ -54562,7 +54562,7 @@ class OrbitControls extends EventDispatcher {
 }
 
 export { OrbitControls };
-`,B=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},b=t=>B(new TextEncoder().encode(t)),c=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),E=t=>{var u,d,a;const n=b(JSON.stringify(t)),s=b(D),e=b(U),i=c(t.title||"Standalone 3D Viewer"),r=c(new Date(t.exportedAt).toLocaleString()),p=c(((u=t.buildInfo)==null?void 0:u.version)||"unknown"),h=c(((d=t.buildInfo)==null?void 0:d.commit)||"unknown"),l=c((a=t.buildInfo)!=null&&a.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),m=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`;return`<!doctype html>
+`,F=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},S=t=>F(new TextEncoder().encode(t)),p=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),R=t=>{var m,g,h;const n=S(JSON.stringify(t)),s=S(B),e=S(N),i=p(t.title||"Standalone 3D Viewer"),r=p(new Date(t.exportedAt).toLocaleString()),f=p(((m=t.buildInfo)==null?void 0:m.version)||"unknown"),x=p(((g=t.buildInfo)==null?void 0:g.commit)||"unknown"),u=p((h=t.buildInfo)!=null&&h.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),d=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`;return`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -54865,7 +54865,7 @@ export { OrbitControls };
           <h1>${i}</h1>
           <div id="meta">
             Standalone export • ${r}
-            <span class="meta-build">Build v${p} • ${h} • ${l}</span>
+            <span class="meta-build">Build v${f} • ${x} • ${u}</span>
           </div>
         </div>
         <div id="toolbar">
@@ -54875,7 +54875,7 @@ export { OrbitControls };
           <button class="btn" id="collapseAllBtn">Collapse</button>
           <button class="btn" id="measureBtn">Measure</button>
         </div>
-        <div id="stats">${c(m)}</div>
+        <div id="stats">${p(d)}</div>
         <div id="treeWrap"></div>
         <div id="info">
           <h2>Selection</h2>
@@ -55034,19 +55034,30 @@ export { OrbitControls };
       };
       indexNodes(payload.tree);
 
-      payload.meshes.forEach((meshDef) => {
+      // Instances of a repeated part share one geometry, decoded once.
+      const sharedGeometries = new Map();
+      const geometryAt = (index) => {
+        const cached = sharedGeometries.get(index);
+        if (cached) return cached;
+        const def = payload.geometries[index];
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(decodeTypedArray(meshDef.geometry.positions), 3));
-        if (meshDef.geometry.indices) {
-          geometry.setIndex(new THREE.BufferAttribute(decodeTypedArray(meshDef.geometry.indices), 1));
+        geometry.setAttribute('position', new THREE.BufferAttribute(decodeTypedArray(def.positions), 3));
+        if (def.indices) {
+          geometry.setIndex(new THREE.BufferAttribute(decodeTypedArray(def.indices), 1));
         }
-        if (meshDef.geometry.normals) {
-          geometry.setAttribute('normal', new THREE.BufferAttribute(decodeTypedArray(meshDef.geometry.normals), 3));
+        if (def.normals) {
+          geometry.setAttribute('normal', new THREE.BufferAttribute(decodeTypedArray(def.normals), 3));
         } else {
           geometry.computeVertexNormals();
         }
         geometry.computeBoundingBox();
         geometry.computeBoundingSphere();
+        sharedGeometries.set(index, geometry);
+        return geometry;
+      };
+
+      payload.meshes.forEach((meshDef) => {
+        const geometry = geometryAt(meshDef.geometryIndex);
 
         const color = new THREE.Color(meshDef.color[0], meshDef.color[1], meshDef.color[2]);
         const initialOpacity = typeof meshDef.opacity === 'number' ? meshDef.opacity : (meshDef.transparent ? 0.25 : 1);
@@ -55948,9 +55959,10 @@ export { OrbitControls };
         if (node.meshId) lines.push('Mesh ID: ' + node.meshId);
 
         if (meshMeta) {
-          const triangleCount = meshMeta.geometry.indices
-            ? Math.floor(meshMeta.geometry.indices.length / 3)
-            : Math.floor(meshMeta.geometry.positions.length / 9);
+          const geometryDef = payload.geometries[meshMeta.geometryIndex];
+          const triangleCount = geometryDef.indices
+            ? Math.floor(geometryDef.indices.length / 3)
+            : Math.floor(geometryDef.positions.length / 9);
           lines.push('Triangles: ' + String(triangleCount));
           lines.push('Visible: ' + (meshActors.get(meshMeta.id)?.mesh.visible === false ? 'No' : 'Yes'));
           lines.push('Transparent: ' + (meshActors.get(meshMeta.id)?.material.transparent ? 'Yes' : 'No'));
@@ -56647,4 +56659,4 @@ export { OrbitControls };
       animate();
     <\/script>
   </body>
-</html>`},S=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),N=(t,n,s="text/html;charset=utf-8")=>{const e=new Blob([t],{type:s}),i=URL.createObjectURL(e),r=document.createElement("a");r.href=i,r.download=n,r.style.visibility="hidden",document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(i)},O=t=>{const n=A({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects});return E(n)},z=t=>{const n=A({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects}),s=E(n),e=`${S(n.rootNodeName||"model")}_viewer.html`,i=S(t.outputName||e)||"model_viewer.html",r=i.toLowerCase().endsWith(".html")?i:`${i}.html`;return N(s,r),r};export{y as StandaloneExportError,O as exportStandaloneHtmlViewer,z as exportStandaloneHtmlViewerAndDownload};
+</html>`},T=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),O=(t,n,s="text/html;charset=utf-8")=>{const e=new Blob([t],{type:s}),i=URL.createObjectURL(e),r=document.createElement("a");r.href=i,r.download=n,r.style.visibility="hidden",document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(i)},k=t=>{const n=C({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects});return R(n)},j=t=>{const n=C({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects}),s=R(n),e=`${T(n.rootNodeName||"model")}_viewer.html`,i=T(t.outputName||e)||"model_viewer.html",r=i.toLowerCase().endsWith(".html")?i:`${i}.html`;return O(s,r),r};export{b as StandaloneExportError,k as exportStandaloneHtmlViewer,j as exportStandaloneHtmlViewerAndDownload};
