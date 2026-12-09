@@ -117,7 +117,7 @@
       ]
     },
     {
-      "source": "/:locale(ru|ua|de|es|et)?/utilities/webstep-viewer/:path*",
+      "source": "/((?:(?:ru|ua|de|es|et)/)?utilities/webstep-viewer(?:/.*)?)",
       "headers": [
         {
           "key": "Cross-Origin-Opener-Policy",
