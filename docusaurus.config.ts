@@ -61,7 +61,7 @@ const config: Config = {
       et: {label: 'Eesti', direction: 'ltr', htmlLang: 'et'},
     },
   },
-  clientModules: ['./src/clientModules/errorReporting.ts'],
+  clientModules: ['./src/clientModules/errorReporting.ts', './src/clientModules/crossOriginIsolation.ts'],
   plugins: [
     async function siteWebpackPlugin(_context, _options) {
       return {
