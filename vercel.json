@@ -81,7 +81,7 @@
       ]
     },
     {
-      "source": "/:locale(ru|ua|de|es|et)?/utilities/whisper-transcriber/:path*",
+      "source": "/((?:(?:ru|ua|de|es|et)/)?utilities/whisper-transcriber(?:/.*)?)",
       "headers": [
         {
           "key": "Permissions-Policy",
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "source": "/:locale(ru|ua|de|es|et)?/utilities/qr-master/:path*",
+      "source": "/((?:(?:ru|ua|de|es|et)/)?utilities/qr-master(?:/.*)?)",
       "headers": [
         {
           "key": "Permissions-Policy",
