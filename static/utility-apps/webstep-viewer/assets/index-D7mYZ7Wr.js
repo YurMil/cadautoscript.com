@@ -1,4 +1,4 @@
-import{g as I}from"./index-BsDTK8_k.js";var v={version:"0.0.2",commit:"4964a39d3b1b",builtAt:"2026-12-11T13:20:30.596Z"};const _=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},y=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:_(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:_(n)}:{kind:"u32",length:t.length,base64:_(n)}},w=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const i=w(e.children,n);if(i)return i}}return null},A=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(A)}),E=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>E(s,n))},L=t=>{let n=0,s=0;const e=i=>{var r;if((r=i.children)!=null&&r.length){n+=1,i.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},D=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},U=(t,n)=>{var e;const s=new Set;for(const i of t){const r=n[i];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class b extends Error{}const C=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new b("No model loaded");const i=w(t,n)||t[0];if(!i)throw new b("Node not found in assembly tree");const r=A(i),f=new Set;E(r,f);const x=U(f,e),u=[],d=[],m=new Map,g=o=>{const a=m.get(o.positions);if(a!==void 0)return a;const l={positions:y(o.positions)};if(o.normals&&o.normals.length>0&&(l.normals=y(o.normals)),o.indices&&o.indices.length>0){const c=o.indices instanceof Uint16Array?o.indices:new Uint32Array(o.indices.buffer,o.indices.byteOffset,o.indices.length);l.indices=y(c)}return d.push(l),m.set(o.positions,d.length-1),d.length-1};if(x.forEach(o=>{const a=e[o];if(!(a!=null&&a.isSolid))return;const l=I(o),c=l==null?void 0:l.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P={id:a.id,name:a.name||a.id,color:a.color||[.6,.6,.6],position:a.position||[0,0,0],rotation:a.rotation||[0,0,0],scale:a.scale||[1,1,1],matrix:a.matrix&&a.matrix.length>=16?Array.from(a.matrix):void 0,visible:a.visible!==!1,transparent:!!a.transparent,opacity:typeof a.opacity=="number"?a.opacity:a.transparent?.25:1,properties:a.properties?{...a.properties}:void 0,geometryIndex:g(c)};u.push(P)}),!u.length)throw new b("No renderable solid geometry found for selected node");const h=L(r),M=D(r);return{title:s||M,exportedAt:new Date().toISOString(),buildInfo:{version:v.version,commit:v.commit,builtAt:v.builtAt},rootNodeId:r.id,rootNodeName:M,tree:r,geometries:d,meshes:u,stats:{assemblies:h.assemblies,parts:h.parts,meshes:u.length}}},B=`/**
+import{n as I}from"./index-Ci2b5jS7.js";var v={version:"0.0.2",commit:"8bbfb302fa66",builtAt:"2026-12-11T17:54:20.146Z"};const _=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},y=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:_(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:_(n)}:{kind:"u32",length:t.length,base64:_(n)}},w=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const i=w(e.children,n);if(i)return i}}return null},A=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(A)}),E=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>E(s,n))},L=t=>{let n=0,s=0;const e=i=>{var r;if((r=i.children)!=null&&r.length){n+=1,i.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},D=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},U=(t,n)=>{var e;const s=new Set;for(const i of t){const r=n[i];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class b extends Error{}const C=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new b("No model loaded");const i=w(t,n)||t[0];if(!i)throw new b("Node not found in assembly tree");const r=A(i),f=new Set;E(r,f);const x=U(f,e),u=[],d=[],m=new Map,g=o=>{const a=m.get(o.positions);if(a!==void 0)return a;const l={positions:y(o.positions)};if(o.normals&&o.normals.length>0&&(l.normals=y(o.normals)),o.indices&&o.indices.length>0){const c=o.indices instanceof Uint16Array?o.indices:new Uint32Array(o.indices.buffer,o.indices.byteOffset,o.indices.length);l.indices=y(c)}return d.push(l),m.set(o.positions,d.length-1),d.length-1};if(x.forEach(o=>{const a=e[o];if(!(a!=null&&a.isSolid))return;const l=I(o),c=l==null?void 0:l.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P={id:a.id,name:a.name||a.id,color:a.color||[.6,.6,.6],position:a.position||[0,0,0],rotation:a.rotation||[0,0,0],scale:a.scale||[1,1,1],matrix:a.matrix&&a.matrix.length>=16?Array.from(a.matrix):void 0,visible:a.visible!==!1,transparent:!!a.transparent,opacity:typeof a.opacity=="number"?a.opacity:a.transparent?.25:1,properties:a.properties?{...a.properties}:void 0,geometryIndex:g(c)};u.push(P)}),!u.length)throw new b("No renderable solid geometry found for selected node");const h=L(r),M=D(r);return{title:s||M,exportedAt:new Date().toISOString(),buildInfo:{version:v.version,commit:v.commit,builtAt:v.builtAt},rootNodeId:r.id,rootNodeName:M,tree:r,geometries:d,meshes:u,stats:{assemblies:h.assemblies,parts:h.parts,meshes:u.length}}},B=`/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -54991,6 +54991,9 @@ export { OrbitControls };
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      // Same look as the app's CAD view (components/viewer/model/materials.tsx,
+      // core/SceneSetup.tsx): Neutral tone mapping, camera headlight.
+      renderer.toneMapping = THREE.NeutralToneMapping;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#111936');
@@ -55004,13 +55007,16 @@ export { OrbitControls };
       controls.screenSpacePanning = true;
       controls.minDistance = 0.05;
 
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x223355, 0.55));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-      dir.position.set(120, 140, 80);
-      scene.add(dir);
-      const dir2 = new THREE.DirectionalLight(0xffffff, 0.35);
-      dir2.position.set(-80, 70, -120);
-      scene.add(dir2);
+      scene.add(new THREE.HemisphereLight(0xf4f6fa, 0x5b6170, 0.6));
+      // Headlight: a child of the camera, up and to the left of the view.
+      const headlight = new THREE.DirectionalLight(0xffffff, 1.5);
+      headlight.position.set(-0.6, 0.9, 0.4);
+      headlight.target.position.set(0, 0, -1);
+      camera.add(headlight);
+      camera.add(headlight.target);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+      fill.position.set(-6, -4, -8);
+      scene.add(fill);
       scene.add(new THREE.GridHelper(600, 40, 0x40507c, 0x2c3755));
 
       const meshActors = new Map();
@@ -55063,8 +55069,8 @@ export { OrbitControls };
         const initialOpacity = typeof meshDef.opacity === 'number' ? meshDef.opacity : (meshDef.transparent ? 0.25 : 1);
         const material = new THREE.MeshStandardMaterial({
           color,
-          roughness: 0.26,
-          metalness: 0.55,
+          roughness: 0.55,
+          metalness: 0.1,
           transparent: !!meshDef.transparent,
           opacity: initialOpacity,
           depthWrite: !meshDef.transparent,
