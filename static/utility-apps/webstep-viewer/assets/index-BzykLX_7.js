@@ -1,4 +1,4 @@
-import{g as I}from"./index-Dr-fWPOW.js";var v={version:"0.0.2",commit:"ff79262924c9",builtAt:"2026-12-17T10:58:19.143Z"};const _=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},y=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:_(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:_(n)}:{kind:"u32",length:t.length,base64:_(n)}},w=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const i=w(e.children,n);if(i)return i}}return null},A=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(A)}),E=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>E(s,n))},L=t=>{let n=0,s=0;const e=i=>{var r;if((r=i.children)!=null&&r.length){n+=1,i.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},D=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},U=(t,n)=>{var e;const s=new Set;for(const i of t){const r=n[i];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class b extends Error{}const C=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new b("No model loaded");const i=w(t,n)||t[0];if(!i)throw new b("Node not found in assembly tree");const r=A(i),f=new Set;E(r,f);const x=U(f,e),u=[],d=[],m=new Map,g=o=>{const a=m.get(o.positions);if(a!==void 0)return a;const l={positions:y(o.positions)};if(o.normals&&o.normals.length>0&&(l.normals=y(o.normals)),o.indices&&o.indices.length>0){const c=o.indices instanceof Uint16Array?o.indices:new Uint32Array(o.indices.buffer,o.indices.byteOffset,o.indices.length);l.indices=y(c)}return d.push(l),m.set(o.positions,d.length-1),d.length-1};if(x.forEach(o=>{const a=e[o];if(!(a!=null&&a.isSolid))return;const l=I(o),c=l==null?void 0:l.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P={id:a.id,name:a.name||a.id,color:a.color||[.6,.6,.6],position:a.position||[0,0,0],rotation:a.rotation||[0,0,0],scale:a.scale||[1,1,1],matrix:a.matrix&&a.matrix.length>=16?Array.from(a.matrix):void 0,visible:a.visible!==!1,transparent:!!a.transparent,opacity:typeof a.opacity=="number"?a.opacity:a.transparent?.25:1,properties:a.properties?{...a.properties}:void 0,geometryIndex:g(c)};u.push(P)}),!u.length)throw new b("No renderable solid geometry found for selected node");const h=L(r),M=D(r);return{title:s||M,exportedAt:new Date().toISOString(),buildInfo:{version:v.version,commit:v.commit,builtAt:v.builtAt},rootNodeId:r.id,rootNodeName:M,tree:r,geometries:d,meshes:u,stats:{assemblies:h.assemblies,parts:h.parts,meshes:u.length}}},B=`/**
+import{h as K,J,i as Q}from"./index-B_d9_cxi.js";var D={version:"0.0.2",commit:"03d8962e8f94",builtAt:"2026-12-17T14:42:57.201Z"};const U=t=>{let n="";for(let e=0;e<t.length;e+=32768){const a=t.subarray(e,e+32768);n+=String.fromCharCode(...a)}return btoa(n)},B=t=>{const n=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:U(n)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:U(n)}:{kind:"u32",length:t.length,base64:U(n)}},G=(t,n)=>{var s;for(const e of t){if(e.id===n)return e;if((s=e.children)!=null&&s.length){const a=G(e.children,n);if(a)return a}}return null},H=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(H)}),W=(t,n)=>{t.meshId&&n.add(t.meshId),t.children.forEach(s=>W(s,n))},tt=t=>{let n=0,s=0;const e=a=>{var r;if((r=a.children)!=null&&r.length){n+=1,a.children.forEach(e);return}s+=1};return e(t),{assemblies:n,parts:s}},nt=t=>{var n;return((n=t.customName)==null?void 0:n.trim())||t.name||t.technicalName||t.id||"Component"},et=(t,n)=>{var e;const s=new Set;for(const a of t){const r=n[a];if(r){if(r.isSolid){s.add(r.id);continue}r.parentMeshId&&((e=n[r.parentMeshId])!=null&&e.isSolid)&&s.add(r.parentMeshId)}}return s};class N extends Error{}const h=1e-4,E=t=>Math.round(Math.min(1,Math.max(0,t))*1e5)/1e5,rt=(t,n,s,e,a)=>{if(!e&&!a)return null;const r=[],p=[],u=[];for(let o=0;o<t;o+=1){const d=e&&3*o+2<e.length?e[3*o]:n[0],m=e&&3*o+2<e.length?e[3*o+1]:n[1],f=e&&3*o+2<e.length?e[3*o+2]:n[2],b=a&&o<a.length?a[o]:s;if(Math.abs(d-n[0])<=h&&Math.abs(m-n[1])<=h&&Math.abs(f-n[2])<=h&&Math.abs(b-s)<=h)continue;let g=-1;for(let v=0;v<r.length;v+=1){const S=r[v];if(Math.abs(S[0]-d)<=h&&Math.abs(S[1]-m)<=h&&Math.abs(S[2]-f)<=h&&Math.abs(p[v]-b)<=h){g=v;break}}g<0&&(g=r.length,r.push([E(d),E(m),E(f)]),p.push(E(b)));const x=u.length;x>=3&&u[x-1]===g&&u[x-3]+u[x-2]===o?u[x-2]+=1:u.push(o,1,g)}return u.length?p.some(o=>Math.abs(o-s)>h)?{palette:r,opacities:p,runs:u}:{palette:r,runs:u}:null},q=({tree:t,rootNodeId:n,fileName:s,objects:e})=>{if(!t.length)throw new N("No model loaded");const a=G(t,n)||t[0];if(!a)throw new N("Node not found in assembly tree");const r=H(a),p=new Set;W(r,p);const u=et(p,e),_=[],o=[],d=[],m=new Map,f=l=>{const i=m.get(l.positions);if(i!==void 0)return i;const y={positions:B(l.positions)};if(l.normals&&l.normals.length>0&&(y.normals=B(l.normals)),l.indices&&l.indices.length>0){const c=l.indices instanceof Uint16Array?l.indices:new Uint32Array(l.indices.buffer,l.indices.byteOffset,l.indices.length);y.indices=B(c)}return o.push(y),m.set(l.positions,o.length-1),o.length-1},b=new WeakMap;let O=1;const g=l=>{if(!l)return 0;let i=b.get(l);return i===void 0&&(i=O++,b.set(l,i)),i},x=new Map;if(u.forEach(l=>{const i=e[l];if(!(i!=null&&i.isSolid))return;const y=K(l),c=y==null?void 0:y.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const R=i.color||[.6,.6,.6],$=typeof i.opacity=="number"?i.opacity:i.transparent?.25:1,P=c.colors&&c.colors.length===c.positions.length?c.colors:void 0,z=Math.floor(c.positions.length/3),I=!i.transparencyOverridden&&c.opacities&&c.opacities.length===z?c.opacities:void 0,C=J(I),Y=Q(i,I);let w=$,A=I;C.kind==="opaque"?(w=1,A=void 0):C.kind==="transparent"&&C.uniformOpacity!==void 0&&(w=E(C.uniformOpacity),A=void 0);let L;if(P||A){const k=`${g(P)}|${g(A)}|${R.join(",")}|${w}`;let M=x.get(k);if(M===void 0){const j=rt(z,R,w,P,A);j?(M=d.length,d.push(j)):M=null,x.set(k,M)}M!==null&&(L=M)}const Z={id:i.id,name:i.name||i.id,color:R,position:i.position||[0,0,0],rotation:i.rotation||[0,0,0],scale:i.scale||[1,1,1],matrix:i.matrix&&i.matrix.length>=16?Array.from(i.matrix):void 0,visible:i.visible!==!1,transparent:Y,opacity:w,properties:i.properties?{...i.properties}:void 0,geometryIndex:f(c),...L!==void 0?{faceColorsIndex:L}:{}};_.push(Z)}),!_.length)throw new N("No renderable solid geometry found for selected node");const v=tt(r),S=nt(r);return{title:s||S,exportedAt:new Date().toISOString(),buildInfo:{version:D.version,commit:D.commit,builtAt:D.builtAt},rootNodeId:r.id,rootNodeName:S,tree:r,geometries:o,...d.length?{faceColors:d}:{},meshes:_,stats:{assemblies:v.assemblies,parts:v.parts,meshes:_.length}}},at=`/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -53030,7 +53030,7 @@ if ( typeof window !== 'undefined' ) {
 }
 
 export { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, CubeCamera, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubeUVReflectionMapping, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DisplayP3ColorSpace, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearDisplayP3ColorSpace, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, LuminanceAlphaFormat, LuminanceFormat, MOUSE, Material, MaterialLoader, MathUtils, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, P3Primaries, PCFShadowMap, PCFSoftShadowMap, PMREMGenerator, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, Rec709Primaries, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderTarget, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderChunk, ShaderLib, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsLib, UniformsUtils, UnsignedByteType, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLCubeRenderTarget, WebGLMultipleRenderTargets, WebGLRenderTarget, WebGLRenderer, WebGLUtils, WebGPUCoordinateSystem, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, createCanvasElement };
-`,N=`import {
+`,it=`import {
 	EventDispatcher,
 	MOUSE,
 	Quaternion,
@@ -54562,12 +54562,12 @@ class OrbitControls extends EventDispatcher {
 }
 
 export { OrbitControls };
-`,F=t=>{let n="";for(let e=0;e<t.length;e+=32768){const i=t.subarray(e,e+32768);n+=String.fromCharCode(...i)}return btoa(n)},S=t=>F(new TextEncoder().encode(t)),p=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),R=t=>{var m,g,h;const n=S(JSON.stringify(t)),s=S(B),e=S(N),i=p(t.title||"Standalone 3D Viewer"),r=p(new Date(t.exportedAt).toLocaleString()),f=p(((m=t.buildInfo)==null?void 0:m.version)||"unknown"),x=p(((g=t.buildInfo)==null?void 0:g.commit)||"unknown"),u=p((h=t.buildInfo)!=null&&h.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),d=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`;return`<!doctype html>
+`,st=t=>{let n="";for(let e=0;e<t.length;e+=32768){const a=t.subarray(e,e+32768);n+=String.fromCharCode(...a)}return btoa(n)},F=t=>st(new TextEncoder().encode(t)),T=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),X=t=>{var d,m,f;const n=F(JSON.stringify(t)),s=F(at),e=F(it),a=T(t.title||"Standalone 3D Viewer"),r=T(new Date(t.exportedAt).toLocaleString()),p=T(((d=t.buildInfo)==null?void 0:d.version)||"unknown"),u=T(((m=t.buildInfo)==null?void 0:m.commit)||"unknown"),_=T((f=t.buildInfo)!=null&&f.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),o=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`;return`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${i}</title>
+    <title>${a}</title>
     <style>
       :root {
         --bg: #0b1020;
@@ -54862,10 +54862,10 @@ export { OrbitControls };
     <div id="app">
       <aside id="sidebar">
         <div id="titleBox">
-          <h1>${i}</h1>
+          <h1>${a}</h1>
           <div id="meta">
             Standalone export • ${r}
-            <span class="meta-build">Build v${f} • ${x} • ${u}</span>
+            <span class="meta-build">Build v${p} • ${u} • ${_}</span>
           </div>
         </div>
         <div id="toolbar">
@@ -54875,7 +54875,7 @@ export { OrbitControls };
           <button class="btn" id="collapseAllBtn">Collapse</button>
           <button class="btn" id="measureBtn">Measure</button>
         </div>
-        <div id="stats">${p(d)}</div>
+        <div id="stats">${T(o)}</div>
         <div id="treeWrap"></div>
         <div id="info">
           <h2>Selection</h2>
@@ -55040,8 +55040,20 @@ export { OrbitControls };
       };
       indexNodes(payload.tree);
 
+      const WHITE = new THREE.Color(1, 1, 1);
+      const FACE_OPAQUE_THRESHOLD = 0.999;
+      const materialsOf = (actor) => (Array.isArray(actor.material) ? actor.material : [actor.material]);
+      const isActorEffectivelyTransparent = (actor) => {
+        if (!actor) return false;
+        if (actor.initialHasFaceOpacity) {
+          return actor.transparencyOverridden ? !!actor.meta.transparent : actor.initialEffectiveTransparent;
+        }
+        return materialsOf(actor).some((mat) => !!mat.transparent && mat.opacity < FACE_OPAQUE_THRESHOLD);
+      };
+
       // Instances of a repeated part share one geometry, decoded once.
       const sharedGeometries = new Map();
+      const coloredGeometries = new Map();
       const geometryAt = (index) => {
         const cached = sharedGeometries.get(index);
         if (cached) return cached;
@@ -55062,20 +55074,160 @@ export { OrbitControls };
         return geometry;
       };
 
-      payload.meshes.forEach((meshDef) => {
-        const geometry = geometryAt(meshDef.geometryIndex);
+      const geometryForMesh = (meshDef, initialOpacity) => {
+        const base = geometryAt(meshDef.geometryIndex);
+        if (typeof meshDef.faceColorsIndex !== 'number' || !payload.faceColors) {
+          return { geometry: base, hasFaceColors: false, hasFaceOpacity: false, hasMixedOpacity: false, hasTransparentFaces: false, getRgbGeometry: null };
+        }
+        const fc = payload.faceColors[meshDef.faceColorsIndex];
+        if (!fc) {
+          return { geometry: base, hasFaceColors: false, hasFaceOpacity: false, hasMixedOpacity: false, hasTransparentFaces: false, getRgbGeometry: null };
+        }
+        const cacheKey = String(meshDef.geometryIndex) + '|' + String(meshDef.faceColorsIndex) + '|' + meshDef.color.join(',') + '|' + String(initialOpacity);
+        const cached = coloredGeometries.get(cacheKey);
+        if (cached) return cached;
 
+        const posAttr = base.getAttribute('position');
+        const vertexCount = posAttr ? posAttr.count : 0;
+        const hasFaceOpacity = Array.isArray(fc.opacities) && fc.opacities.length > 0;
+        const geo = new THREE.BufferGeometry();
+        Object.keys(base.attributes).forEach((name) => geo.setAttribute(name, base.getAttribute(name)));
+        geo.boundingBox = base.boundingBox;
+        geo.boundingSphere = base.boundingSphere;
+
+        let hasMixedOpacity = false;
+        let hasTransparentFaces = false;
+        let rgba = null;
+        if (hasFaceOpacity) {
+          rgba = new Float32Array(vertexCount * 4);
+          for (let v = 0; v < vertexCount; v += 1) {
+            rgba[4 * v] = meshDef.color[0];
+            rgba[4 * v + 1] = meshDef.color[1];
+            rgba[4 * v + 2] = meshDef.color[2];
+            rgba[4 * v + 3] = initialOpacity;
+          }
+          for (let i = 0; i + 2 < fc.runs.length; i += 3) {
+            const pIdx = fc.runs[i + 2];
+            const rgb = fc.palette[pIdx];
+            if (!rgb) continue;
+            const a = fc.opacities[pIdx] !== undefined ? fc.opacities[pIdx] : initialOpacity;
+            const end = Math.min(vertexCount, fc.runs[i] + fc.runs[i + 1]);
+            for (let v = fc.runs[i]; v < end; v += 1) {
+              rgba[4 * v] = rgb[0];
+              rgba[4 * v + 1] = rgb[1];
+              rgba[4 * v + 2] = rgb[2];
+              rgba[4 * v + 3] = a;
+            }
+          }
+          geo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
+
+          const baseIndex = base.getIndex();
+          const srcIndex = baseIndex ? baseIndex.array : null;
+          const indexCount = srcIndex ? srcIndex.length : vertexCount;
+          const opaqueIndices = [];
+          const transIndices = [];
+          for (let t = 0; t + 2 < indexCount; t += 3) {
+            const i0 = srcIndex ? srcIndex[t] : t;
+            const i1 = srcIndex ? srcIndex[t + 1] : t + 1;
+            const i2 = srcIndex ? srcIndex[t + 2] : t + 2;
+            const opaque =
+              rgba[4 * i0 + 3] >= FACE_OPAQUE_THRESHOLD &&
+              rgba[4 * i1 + 3] >= FACE_OPAQUE_THRESHOLD &&
+              rgba[4 * i2 + 3] >= FACE_OPAQUE_THRESHOLD;
+            if (opaque) opaqueIndices.push(i0, i1, i2);
+            else transIndices.push(i0, i1, i2);
+          }
+          hasTransparentFaces = transIndices.length > 0;
+          if (opaqueIndices.length > 0 && transIndices.length > 0) {
+            const IndexCtor = vertexCount > 65535 ? Uint32Array : Uint16Array;
+            const splitIndex = new IndexCtor(opaqueIndices.length + transIndices.length);
+            splitIndex.set(opaqueIndices, 0);
+            splitIndex.set(transIndices, opaqueIndices.length);
+            geo.setIndex(new THREE.BufferAttribute(splitIndex, 1));
+            geo.addGroup(0, opaqueIndices.length, 0);
+            geo.addGroup(opaqueIndices.length, transIndices.length, 1);
+            hasMixedOpacity = true;
+          } else {
+            geo.setIndex(baseIndex);
+          }
+        } else {
+          const rgbArr = new Float32Array(vertexCount * 3);
+          for (let v = 0; v < vertexCount; v += 1) {
+            rgbArr[3 * v] = meshDef.color[0];
+            rgbArr[3 * v + 1] = meshDef.color[1];
+            rgbArr[3 * v + 2] = meshDef.color[2];
+          }
+          for (let i = 0; i + 2 < fc.runs.length; i += 3) {
+            const rgb = fc.palette[fc.runs[i + 2]];
+            if (!rgb) continue;
+            const end = Math.min(vertexCount, fc.runs[i] + fc.runs[i + 1]);
+            for (let v = fc.runs[i]; v < end; v += 1) {
+              rgbArr[3 * v] = rgb[0];
+              rgbArr[3 * v + 1] = rgb[1];
+              rgbArr[3 * v + 2] = rgb[2];
+            }
+          }
+          geo.setAttribute('color', new THREE.BufferAttribute(rgbArr, 3));
+          geo.setIndex(base.getIndex());
+        }
+
+        let cachedRgbGeo = null;
+        const getRgbGeometry = hasFaceOpacity
+          ? () => {
+              if (cachedRgbGeo) return cachedRgbGeo;
+              const rgbArr = new Float32Array(vertexCount * 3);
+              for (let v = 0; v < vertexCount; v += 1) {
+                rgbArr[3 * v] = rgba[4 * v];
+                rgbArr[3 * v + 1] = rgba[4 * v + 1];
+                rgbArr[3 * v + 2] = rgba[4 * v + 2];
+              }
+              const rgbGeo = new THREE.BufferGeometry();
+              Object.keys(base.attributes).forEach((name) => rgbGeo.setAttribute(name, base.getAttribute(name)));
+              rgbGeo.setAttribute('color', new THREE.BufferAttribute(rgbArr, 3));
+              rgbGeo.setIndex(base.getIndex());
+              rgbGeo.boundingBox = base.boundingBox;
+              rgbGeo.boundingSphere = base.boundingSphere;
+              cachedRgbGeo = rgbGeo;
+              return rgbGeo;
+            }
+          : null;
+
+        const result = { geometry: geo, hasFaceColors: true, hasFaceOpacity, hasMixedOpacity, hasTransparentFaces, getRgbGeometry };
+        coloredGeometries.set(cacheKey, result);
+        return result;
+      };
+
+      payload.meshes.forEach((meshDef) => {
         const color = new THREE.Color(meshDef.color[0], meshDef.color[1], meshDef.color[2]);
         const initialOpacity = typeof meshDef.opacity === 'number' ? meshDef.opacity : (meshDef.transparent ? 0.25 : 1);
-        const material = new THREE.MeshStandardMaterial({
-          color,
+        const {
+          geometry,
+          hasFaceColors,
+          hasFaceOpacity,
+          hasMixedOpacity,
+          hasTransparentFaces,
+          getRgbGeometry
+        } = geometryForMesh(meshDef, initialOpacity);
+
+        const makeMat = (transparent, opacity) => new THREE.MeshStandardMaterial({
+          color: hasFaceColors ? WHITE.clone() : color.clone(),
+          vertexColors: hasFaceColors,
           roughness: 0.55,
           metalness: 0.1,
-          transparent: !!meshDef.transparent,
-          opacity: initialOpacity,
-          depthWrite: !meshDef.transparent,
+          transparent,
+          opacity,
+          depthWrite: !transparent,
           side: THREE.DoubleSide
         });
+
+        const material = hasMixedOpacity
+          ? [makeMat(false, 1), makeMat(true, 1)]
+          : hasFaceOpacity
+            ? makeMat(!!hasTransparentFaces, 1)
+            : makeMat(!!meshDef.transparent, initialOpacity);
+        const initialEffectiveTransparent = hasFaceOpacity
+          ? (hasMixedOpacity ? !!meshDef.transparent : !!hasTransparentFaces)
+          : (!!meshDef.transparent || initialOpacity < FACE_OPAQUE_THRESHOLD);
 
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.fromArray(meshDef.position || [0, 0, 0]);
@@ -55091,6 +55243,18 @@ export { OrbitControls };
           mesh,
           material,
           baseColor: color.clone(),
+          hasFaceColors,
+          hasFaceOpacity,
+          initialHasFaceOpacity: hasFaceOpacity,
+          initialEffectiveTransparent,
+          initialMetaTransparent: !!meshDef.transparent,
+          initialMetaOpacity: initialOpacity,
+          transparencyOverridden: false,
+          faceOpacityGeometry: hasFaceOpacity ? geometry : null,
+          faceOpacityMaterial: hasFaceOpacity ? material : null,
+          getRgbGeometry,
+          overrideMaterial: null,
+          makeMat,
           meta: meshDef
         });
         scene.add(mesh);
@@ -55139,8 +55303,7 @@ export { OrbitControls };
       const getTransparentSolidMeshIds = () => {
         const ids = [];
         meshActors.forEach((actor, meshId) => {
-          const isTransparent = !!actor.material.transparent && actor.material.opacity < 0.999;
-          if (isTransparent) ids.push(meshId);
+          if (isActorEffectivelyTransparent(actor)) ids.push(meshId);
         });
         return ids;
       };
@@ -55837,22 +56000,63 @@ export { OrbitControls };
         const actor = meshActors.get(meshId);
         if (!actor) return;
 
-        const currentlyTransparent = !!actor.material.transparent && actor.material.opacity < 0.999;
+        if (actor.initialHasFaceOpacity) {
+          const currentlyTransparent = isActorEffectivelyTransparent(actor);
+          const nextTransparent = !currentlyTransparent;
+          const restoring = actor.transparencyOverridden && nextTransparent === actor.initialEffectiveTransparent;
+
+          if (restoring) {
+            actor.mesh.geometry = actor.faceOpacityGeometry;
+            actor.mesh.material = actor.faceOpacityMaterial;
+            actor.material = actor.faceOpacityMaterial;
+            actor.hasFaceOpacity = true;
+            actor.transparencyOverridden = false;
+            actor.meta.transparent = actor.initialMetaTransparent;
+            actor.meta.opacity = actor.initialMetaOpacity;
+          } else {
+            const rgbGeo = actor.getRgbGeometry ? actor.getRgbGeometry() : actor.mesh.geometry;
+            if (!actor.overrideMaterial) {
+              actor.overrideMaterial = actor.makeMat(nextTransparent, nextTransparent ? 0.25 : 1);
+            } else {
+              actor.overrideMaterial.transparent = nextTransparent;
+              actor.overrideMaterial.opacity = nextTransparent ? 0.25 : 1;
+              actor.overrideMaterial.depthWrite = !nextTransparent;
+              actor.overrideMaterial.needsUpdate = true;
+            }
+            actor.mesh.geometry = rgbGeo;
+            actor.mesh.material = actor.overrideMaterial;
+            actor.material = actor.overrideMaterial;
+            actor.hasFaceOpacity = false;
+            actor.transparencyOverridden = true;
+            actor.meta.transparent = nextTransparent;
+            actor.meta.opacity = nextTransparent ? 0.25 : 1;
+          }
+          applyHighlight();
+          return;
+        }
+
+        const mats = materialsOf(actor);
+        const currentlyTransparent = isActorEffectivelyTransparent(actor);
         if (currentlyTransparent) {
-          actor.material.transparent = false;
-          actor.material.opacity = 1;
-          actor.material.depthWrite = true;
+          mats.forEach((mat) => {
+            mat.transparent = false;
+            mat.opacity = 1;
+            mat.depthWrite = true;
+            mat.needsUpdate = true;
+          });
           actor.meta.transparent = false;
           actor.meta.opacity = 1;
         } else {
-          actor.material.transparent = true;
-          actor.material.opacity = 0.25;
-          actor.material.depthWrite = false;
+          const nextOpacity = actor.initialMetaTransparent ? actor.initialMetaOpacity : 0.25;
+          mats.forEach((mat) => {
+            mat.transparent = true;
+            mat.opacity = nextOpacity;
+            mat.depthWrite = false;
+            mat.needsUpdate = true;
+          });
           actor.meta.transparent = true;
-          actor.meta.opacity = 0.25;
+          actor.meta.opacity = nextOpacity;
         }
-
-        actor.material.needsUpdate = true;
       };
 
       const isolateMesh = (meshId) => {
@@ -55894,12 +56098,15 @@ export { OrbitControls };
       };
 
       const clearHighlight = () => {
-        meshActors.forEach(({ material, baseColor }) => {
-          material.color.copy(baseColor);
-          if (material.emissive) {
-            material.emissive.setRGB(0, 0, 0);
-            material.emissiveIntensity = 0;
-          }
+        meshActors.forEach((actor) => {
+          const restColor = actor.hasFaceColors ? WHITE : actor.baseColor;
+          materialsOf(actor).forEach((material) => {
+            material.color.copy(restColor);
+            if (material.emissive) {
+              material.emissive.setRGB(0, 0, 0);
+              material.emissiveIntensity = 0;
+            }
+          });
         });
       };
 
@@ -55912,10 +56119,12 @@ export { OrbitControls };
           const actor = meshActors.get(node.meshId);
           if (!actor) return;
 
-          if (actor.material.emissive) {
-            actor.material.emissive.setRGB(0.12, 0.34, 0.82);
-            actor.material.emissiveIntensity = 0.8;
-          }
+          materialsOf(actor).forEach((material) => {
+            if (material.emissive) {
+              material.emissive.setRGB(0.12, 0.34, 0.82);
+              material.emissiveIntensity = 0.8;
+            }
+          });
         });
       };
 
@@ -55970,8 +56179,9 @@ export { OrbitControls };
             ? Math.floor(geometryDef.indices.length / 3)
             : Math.floor(geometryDef.positions.length / 9);
           lines.push('Triangles: ' + String(triangleCount));
-          lines.push('Visible: ' + (meshActors.get(meshMeta.id)?.mesh.visible === false ? 'No' : 'Yes'));
-          lines.push('Transparent: ' + (meshActors.get(meshMeta.id)?.material.transparent ? 'Yes' : 'No'));
+          const actor = meshActors.get(meshMeta.id);
+          lines.push('Visible: ' + (actor?.mesh.visible === false ? 'No' : 'Yes'));
+          lines.push('Transparent: ' + (isActorEffectivelyTransparent(actor) ? 'Yes' : 'No'));
         }
 
         const props = node.properties || meshMeta?.properties;
@@ -56059,8 +56269,8 @@ export { OrbitControls };
             nodeName: node ? nodeLabel(node) : meshId,
             properties: node?.properties || actor.meta.properties || {},
             visible: actor.mesh.visible,
-            transparent: actor.material.transparent,
-            opacity: actor.material.opacity
+            transparent: isActorEffectivelyTransparent(actor),
+            opacity: actor.meta.opacity
           });
         }
       };
@@ -56665,4 +56875,4 @@ export { OrbitControls };
       animate();
     <\/script>
   </body>
-</html>`},T=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),O=(t,n,s="text/html;charset=utf-8")=>{const e=new Blob([t],{type:s}),i=URL.createObjectURL(e),r=document.createElement("a");r.href=i,r.download=n,r.style.visibility="hidden",document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(i)},k=t=>{const n=C({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects});return R(n)},j=t=>{const n=C({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects}),s=R(n),e=`${T(n.rootNodeName||"model")}_viewer.html`,i=T(t.outputName||e)||"model_viewer.html",r=i.toLowerCase().endsWith(".html")?i:`${i}.html`;return O(s,r),r};export{b as StandaloneExportError,k as exportStandaloneHtmlViewer,j as exportStandaloneHtmlViewerAndDownload};
+</html>`},V=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),ot=(t,n,s="text/html;charset=utf-8")=>{const e=new Blob([t],{type:s}),a=URL.createObjectURL(e),r=document.createElement("a");r.href=a,r.download=n,r.style.visibility="hidden",document.body.appendChild(r),r.click(),document.body.removeChild(r),URL.revokeObjectURL(a)},ct=t=>{const n=q({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects});return X(n)},ut=t=>{const n=q({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,objects:t.objects}),s=X(n),e=`${V(n.rootNodeName||"model")}_viewer.html`,a=V(t.outputName||e)||"model_viewer.html",r=a.toLowerCase().endsWith(".html")?a:`${a}.html`;return ot(s,r),r};export{N as StandaloneExportError,ct as exportStandaloneHtmlViewer,ut as exportStandaloneHtmlViewerAndDownload};
