@@ -289,7 +289,9 @@ body.utility-shell-page .navbar__link:hover {
   inset: 0;
   width: 100vw;
   max-width: none;
+  /* On iOS 100vh ignores the browser bars; 100dvh is the visible height. */
   height: 100vh;
+  height: 100dvh;
   min-height: 0;
   z-index: 9999;
   border-radius: 0;
@@ -301,11 +303,24 @@ body.utility-is-fullscreen {
   overflow: hidden !important;
 }
 
+.utility-shell.utility-shell--fullscreen {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* Space kept free for the touch exit button. */
+  --exit-bar-top: 0px;
+  --exit-bar-right: 0px;
+}
+
+/* width and height are explicit: an iframe does not stretch between offsets. */
 .utility-stage.is-fullscreen .tool-frame {
   position: absolute;
-  inset: 0;
-  height: 100%;
-  width: 100%;
+  top: calc(var(--safe-top, 0px) + var(--exit-bar-top, 0px));
+  left: var(--safe-left, 0px);
+  height: calc(100% - var(--safe-top, 0px) - var(--safe-bottom, 0px) - var(--exit-bar-top, 0px));
+  width: calc(100% - var(--safe-left, 0px) - var(--safe-right, 0px) - var(--exit-bar-right, 0px));
+  min-height: 0;
 }
 
 .utility-shell.utility-shell--fullscreen {
@@ -417,6 +432,54 @@ body.utility-is-fullscreen {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+}
+
+/* Touch screens have no hover: replace the two hover zones with one button
+   that is always visible, in a strip of its own outside the tool frame. */
+.utility-fullscreen-touch-exit {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .utility-shell.utility-shell--fullscreen {
+    --exit-bar-top: 48px;
+  }
+
+  .utility-shell.utility-shell--fullscreen .utility-fullscreen-exit-zone {
+    display: none;
+  }
+
+  .utility-shell.utility-shell--fullscreen .utility-fullscreen-touch-exit {
+    position: fixed;
+    top: calc(var(--safe-top) + 2px);
+    right: calc(var(--safe-right) + 8px);
+    z-index: 10000;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #0b1224;
+    color: #f5f7ff;
+    cursor: pointer;
+  }
+}
+
+/* A phone held sideways has little height, so the strip moves to the right. */
+@media (hover: none) and (orientation: landscape) and (max-height: 500px),
+  (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .utility-shell.utility-shell--fullscreen {
+    --exit-bar-top: 0px;
+    --exit-bar-right: 48px;
+  }
+
+  .utility-shell.utility-shell--fullscreen .utility-fullscreen-touch-exit {
+    top: calc(var(--safe-top) + 8px);
+    right: calc(var(--safe-right) + 2px);
+  }
 }
 
 .utility-card h2 {
@@ -570,6 +633,12 @@ html[data-theme='light'] body.utility-shell-page {
   color: #0f172a;
   border: 1px solid rgba(15, 23, 42, 0.2);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+}
+
+:root[data-theme='light'] .utility-shell .utility-fullscreen-touch-exit {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.2);
 }
 
 :root[data-theme='light'] .utility-shell .utility-fullscreen-indicator {

@@ -23,6 +23,7 @@ import type {UtilityPageConfig} from '@site/src/data/utilityShellPages';
 import UtilityCard from '@site/src/components/Home/UtilityCard';
 import homeStyles from '@site/src/pages/index.module.css';
 import UtilityErrorBoundary from './UtilityErrorBoundary';
+import FullscreenTouchExit from './FullscreenTouchExit';
 import {saveCalculation} from '@site/src/shared/calculation-history';
 import {
   listMyWorkspaces,
@@ -450,6 +451,11 @@ export default function UtilityShellPage({tool, ...config}: UtilityShellPageProp
           <div className="utility-comments">
             <Comments slug={reactionsSlug} />
           </div>
+          <FullscreenTouchExit
+            isFullscreen={isFullscreen}
+            label={t('utility.exitFullScreen')}
+            onExit={exitFullscreen}
+          />
           <div className="utility-fullscreen-exit-zone top">
             <div className="utility-fullscreen-indicator" aria-hidden="true"></div>
             <button 

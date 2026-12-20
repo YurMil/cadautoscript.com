@@ -5,6 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import ReactionsBar from '@site/src/components/Reactions/ReactionsBar';
 import Comments from '@site/src/components/Comments';
+import FullscreenTouchExit from '@site/src/components/Utilities/FullscreenTouchExit';
 import {useI18n} from '@site/src/contexts/I18nContext';
 import {sanitizeHtml} from '@site/src/utils/sanitizeHtml';
 import type {MiniGamePageConfig} from '@site/src/data/miniGamePages';
@@ -173,6 +174,11 @@ export default function MiniGameShellPage(config: MiniGamePageConfig) {
           <div className="utility-comments">
             <Comments slug={reactionsSlug} />
           </div>
+          <FullscreenTouchExit
+            isFullscreen={isFullscreen}
+            label={t('utility.exitFullScreen')}
+            onExit={exitFullscreen}
+          />
           <div className="utility-fullscreen-exit-zone top">
             <div className="utility-fullscreen-indicator" aria-hidden="true"></div>
             <button
