@@ -1,4 +1,4 @@
-import{k as J,ao as Q,ap as tt,ai as nt}from"./index-oDnxK5rF.js";var B={version:"0.0.2",commit:"6c8f13b999a6",builtAt:"2026-12-20T08:36:27.767Z"};const N=t=>{let e="";for(let n=0;n<t.length;n+=32768){const r=t.subarray(n,n+32768);e+=String.fromCharCode(...r)}return btoa(e)},F=t=>{const e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:N(e)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:N(e)}:{kind:"u32",length:t.length,base64:N(e)}},W=(t,e)=>{var i;for(const n of t){if(n.id===e)return n;if((i=n.children)!=null&&i.length){const r=W(n.children,e);if(r)return r}}return null},q=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(q)}),X=(t,e)=>{t.meshId&&e.add(t.meshId),t.children.forEach(i=>X(i,e))},et=t=>{let e=0,i=0;const n=r=>{var a;if((a=r.children)!=null&&a.length){e+=1,r.children.forEach(n);return}i+=1};return n(t),{assemblies:e,parts:i}},rt=t=>{var e;return((e=t.customName)==null?void 0:e.trim())||t.name||t.technicalName||t.id||"Component"},at=(t,e)=>{var n;const i=new Set;for(const r of t){const a=e[r];if(a){if(a.isSolid){i.add(a.id);continue}a.parentMeshId&&((n=e[a.parentMeshId])!=null&&n.isSolid)&&i.add(a.parentMeshId)}}return i};class O extends Error{}const f=1e-4,A=t=>Math.round(Math.min(1,Math.max(0,t))*1e5)/1e5,it=(t,e,i,n,r)=>{if(!n&&!r)return null;const a=[],d=[],u=[];for(let o=0;o<t;o+=1){const p=n&&3*o+2<n.length?n[3*o]:e[0],m=n&&3*o+2<n.length?n[3*o+1]:e[1],h=n&&3*o+2<n.length?n[3*o+2]:e[2],M=r&&o<r.length?r[o]:i;if(Math.abs(p-e[0])<=f&&Math.abs(m-e[1])<=f&&Math.abs(h-e[2])<=f&&Math.abs(M-i)<=f)continue;let v=-1;for(let x=0;x<a.length;x+=1){const y=a[x];if(Math.abs(y[0]-p)<=f&&Math.abs(y[1]-m)<=f&&Math.abs(y[2]-h)<=f&&Math.abs(d[x]-M)<=f){v=x;break}}v<0&&(v=a.length,a.push([A(p),A(m),A(h)]),d.push(A(M)));const g=u.length;g>=3&&u[g-1]===v&&u[g-3]+u[g-2]===o?u[g-2]+=1:u.push(o,1,v)}return u.length?d.some(o=>Math.abs(o-i)>f)?{palette:a,opacities:d,runs:u}:{palette:a,runs:u}:null},st=({tree:t,rootNodeId:e,fileName:i,getCommittedMatrix:n,objects:r})=>{if(!t.length)throw new O("No model loaded");const a=W(t,e)||t[0];if(!a)throw new O("Node not found in assembly tree");const d=q(a),u=new Set;X(d,u);const E=at(u,r),o=[],p=[],m=[],h=new Map,M=l=>{const s=h.get(l.positions);if(s!==void 0)return s;const _={positions:F(l.positions)};if(l.normals&&l.normals.length>0&&(_.normals=F(l.normals)),l.indices&&l.indices.length>0){const c=l.indices instanceof Uint16Array?l.indices:new Uint32Array(l.indices.buffer,l.indices.byteOffset,l.indices.length);_.indices=F(c)}return p.push(_),h.set(l.positions,p.length-1),p.length-1},R=new WeakMap;let v=1;const g=l=>{if(!l)return 0;let s=R.get(l);return s===void 0&&(s=v++,R.set(l,s)),s},x=new Map;if(E.forEach(l=>{const s=r[l];if(!(s!=null&&s.isSolid))return;const _=J(l),c=_==null?void 0:_.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P=s.color||[.6,.6,.6],Y=typeof s.opacity=="number"?s.opacity:s.transparent?.25:1,I=c.colors&&c.colors.length===c.positions.length?c.colors:void 0,j=Math.floor(c.positions.length/3),L=!s.transparencyOverridden&&c.opacities&&c.opacities.length===j?c.opacities:void 0,C=Q(L),Z=tt(s,L);let T=Y,w=L;C.kind==="opaque"?(T=1,w=void 0):C.kind==="transparent"&&C.uniformOpacity!==void 0&&(T=A(C.uniformOpacity),w=void 0);let D;if(I||w){const V=`${g(I)}|${g(w)}|${P.join(",")}|${T}`;let b=x.get(V);if(b===void 0){const G=it(j,P,T,I,w);G?(b=m.length,m.push(G)):b=null,x.set(V,b)}b!==null&&(D=b)}const U=(n==null?void 0:n(s.id))??s.matrix,K={id:s.id,name:s.name||s.id,color:P,position:s.position||[0,0,0],rotation:s.rotation||[0,0,0],scale:s.scale||[1,1,1],matrix:U&&U.length>=16?Array.from(U):void 0,visible:s.visible!==!1,transparent:Z,opacity:T,properties:s.properties?{...s.properties}:void 0,geometryIndex:M(c),...D!==void 0?{faceColorsIndex:D}:{}};o.push(K)}),!o.length)throw new O("No renderable solid geometry found for selected node");const y=et(d),k=rt(d);return{title:i||k,exportedAt:new Date().toISOString(),buildInfo:{version:B.version,commit:B.commit,builtAt:B.builtAt},rootNodeId:d.id,rootNodeName:k,tree:d,geometries:p,...m.length?{faceColors:m}:{},meshes:o,stats:{assemblies:y.assemblies,parts:y.parts,meshes:o.length}}},ot=`/**
+import{I as J,aY as Q,aZ as tt,aD as nt}from"./index-87ojjtzq.js";var B={version:"0.0.2",commit:"00de98c04ecc",builtAt:"2026-12-21T19:15:52.184Z"};const N=t=>{let e="";for(let n=0;n<t.length;n+=32768){const r=t.subarray(n,n+32768);e+=String.fromCharCode(...r)}return btoa(e)},F=t=>{const e=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);return t instanceof Float32Array?{kind:"f32",length:t.length,base64:N(e)}:t instanceof Uint16Array?{kind:"u16",length:t.length,base64:N(e)}:{kind:"u32",length:t.length,base64:N(e)}},W=(t,e)=>{var i;for(const n of t){if(n.id===e)return n;if((i=n.children)!=null&&i.length){const r=W(n.children,e);if(r)return r}}return null},q=t=>({id:t.id,name:t.name||"",technicalName:t.technicalName,customName:t.customName,meshId:t.meshId,visible:t.visible!==!1,properties:t.properties?{...t.properties}:void 0,children:(t.children||[]).map(q)}),X=(t,e)=>{t.meshId&&e.add(t.meshId),t.children.forEach(i=>X(i,e))},et=t=>{let e=0,i=0;const n=r=>{var a;if((a=r.children)!=null&&a.length){e+=1,r.children.forEach(n);return}i+=1};return n(t),{assemblies:e,parts:i}},rt=t=>{var e;return((e=t.customName)==null?void 0:e.trim())||t.name||t.technicalName||t.id||"Component"},at=(t,e)=>{var n;const i=new Set;for(const r of t){const a=e[r];if(a){if(a.isSolid){i.add(a.id);continue}a.parentMeshId&&((n=e[a.parentMeshId])!=null&&n.isSolid)&&i.add(a.parentMeshId)}}return i};class O extends Error{}const f=1e-4,A=t=>Math.round(Math.min(1,Math.max(0,t))*1e5)/1e5,it=(t,e,i,n,r)=>{if(!n&&!r)return null;const a=[],u=[],d=[];for(let o=0;o<t;o+=1){const m=n&&3*o+2<n.length?n[3*o]:e[0],p=n&&3*o+2<n.length?n[3*o+1]:e[1],h=n&&3*o+2<n.length?n[3*o+2]:e[2],g=r&&o<r.length?r[o]:i;if(Math.abs(m-e[0])<=f&&Math.abs(p-e[1])<=f&&Math.abs(h-e[2])<=f&&Math.abs(g-i)<=f)continue;let _=-1;for(let v=0;v<a.length;v+=1){const b=a[v];if(Math.abs(b[0]-m)<=f&&Math.abs(b[1]-p)<=f&&Math.abs(b[2]-h)<=f&&Math.abs(u[v]-g)<=f){_=v;break}}_<0&&(_=a.length,a.push([A(m),A(p),A(h)]),u.push(A(g)));const x=d.length;x>=3&&d[x-1]===_&&d[x-3]+d[x-2]===o?d[x-2]+=1:d.push(o,1,_)}return d.length?u.some(o=>Math.abs(o-i)>f)?{palette:a,opacities:u,runs:d}:{palette:a,runs:d}:null},st=({tree:t,rootNodeId:e,fileName:i,getCommittedMatrix:n,objects:r})=>{if(!t.length)throw new O("No model loaded");const a=W(t,e)||t[0];if(!a)throw new O("Node not found in assembly tree");const u=q(a),d=new Set;X(u,d);const E=at(d,r),o=[],m=[],p=[],h=new Map,g=l=>{const s=h.get(l.positions);if(s!==void 0)return s;const y={positions:F(l.positions)};if(l.normals&&l.normals.length>0&&(y.normals=F(l.normals)),l.indices&&l.indices.length>0){const c=l.indices instanceof Uint16Array?l.indices:new Uint32Array(l.indices.buffer,l.indices.byteOffset,l.indices.length);y.indices=F(c)}return m.push(y),h.set(l.positions,m.length-1),m.length-1},R=new WeakMap;let _=1;const x=l=>{if(!l)return 0;let s=R.get(l);return s===void 0&&(s=_++,R.set(l,s)),s},v=new Map;if(E.forEach(l=>{const s=r[l];if(!(s!=null&&s.isSolid))return;const y=J(l),c=y==null?void 0:y.geometry;if(!(c!=null&&c.positions)||c.positions.length===0)return;const P=s.color||[.6,.6,.6],Y=typeof s.opacity=="number"?s.opacity:s.transparent?.25:1,I=c.colors&&c.colors.length===c.positions.length?c.colors:void 0,j=Math.floor(c.positions.length/3),L=!s.transparencyOverridden&&c.opacities&&c.opacities.length===j?c.opacities:void 0,C=Q(L),Z=tt(s,L);let T=Y,w=L;C.kind==="opaque"?(T=1,w=void 0):C.kind==="transparent"&&C.uniformOpacity!==void 0&&(T=A(C.uniformOpacity),w=void 0);let D;if(I||w){const V=`${x(I)}|${x(w)}|${P.join(",")}|${T}`;let S=v.get(V);if(S===void 0){const G=it(j,P,T,I,w);G?(S=p.length,p.push(G)):S=null,v.set(V,S)}S!==null&&(D=S)}const U=(n==null?void 0:n(s.id))??s.matrix,K={id:s.id,name:s.name||s.id,color:P,position:s.position||[0,0,0],rotation:s.rotation||[0,0,0],scale:s.scale||[1,1,1],matrix:U&&U.length>=16?Array.from(U):void 0,visible:s.visible!==!1,transparent:Z,opacity:T,properties:s.properties?{...s.properties}:void 0,geometryIndex:g(c),...D!==void 0?{faceColorsIndex:D}:{}};o.push(K)}),!o.length)throw new O("No renderable solid geometry found for selected node");const b=et(u),k=rt(u);return{title:i||k,exportedAt:new Date().toISOString(),buildInfo:{version:B.version,commit:B.commit,builtAt:B.builtAt},rootNodeId:u.id,rootNodeName:k,tree:u,geometries:m,...p.length?{faceColors:p}:{},meshes:o,stats:{assemblies:b.assemblies,parts:b.parts,meshes:o.length}}},ot=`/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -54562,14 +54562,7 @@ class OrbitControls extends EventDispatcher {
 }
 
 export { OrbitControls };
-`,ct=t=>{let e="";for(let n=0;n<t.length;n+=32768){const r=t.subarray(n,n+32768);e+=String.fromCharCode(...r)}return btoa(e)},z=t=>ct(new TextEncoder().encode(t)),S=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),ut=t=>{var p,m,h;const e=z(JSON.stringify(t)),i=z(ot),n=z(lt),r=S(t.title||"Standalone 3D Viewer"),a=S(new Date(t.exportedAt).toLocaleString()),d=S(((p=t.buildInfo)==null?void 0:p.version)||"unknown"),u=S(((m=t.buildInfo)==null?void 0:m.commit)||"unknown"),E=S((h=t.buildInfo)!=null&&h.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),o=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`;return`<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${r}</title>
-    <style>
-      :root {
+`,ct=`      :root {
         --bg: #0b1020;
         --panel: #111a31;
         --border: #2a3554;
@@ -54856,16 +54849,14 @@ export { OrbitControls };
           width: auto;
         }
       }
-    </style>
-  </head>
-  <body>
+`,ut=t=>{const{pageTitle:e,exportedLabel:i,buildVersionLabel:n,buildCommitLabel:r,buildBuiltAtLabel:a,statsHtml:u}=t;return`  <body>
     <div id="app">
       <aside id="sidebar">
         <div id="titleBox">
-          <h1>${r}</h1>
+          <h1>${e}</h1>
           <div id="meta">
-            Standalone export • ${a}
-            <span class="meta-build">Build v${d} • ${u} • ${E}</span>
+            Standalone export • ${i}
+            <span class="meta-build">Build v${n} • ${r} • ${a}</span>
           </div>
         </div>
         <div id="toolbar">
@@ -54875,7 +54866,7 @@ export { OrbitControls };
           <button class="btn" id="collapseAllBtn">Collapse</button>
           <button class="btn" id="measureBtn">Measure</button>
         </div>
-        <div id="stats">${S(o)}</div>
+        <div id="stats">${u}</div>
         <div id="treeWrap"></div>
         <div id="info">
           <h2>Selection</h2>
@@ -54922,7 +54913,16 @@ export { OrbitControls };
         <div id="help">LMB: Select • Ctrl+LMB: Multi-select • RMB: Context menu • Wheel: Zoom</div>
       </main>
     </div>
-    <div id="contextMenu"></div>
+    <div id="contextMenu"></div>`},dt=t=>{let e="";for(let n=0;n<t.length;n+=32768){const r=t.subarray(n,n+32768);e+=String.fromCharCode(...r)}return btoa(e)},z=t=>dt(new TextEncoder().encode(t)),M=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"),pt=t=>{var p,h,g;const e=z(JSON.stringify(t)),i=z(ot),n=z(lt),r=M(t.title||"Standalone 3D Viewer"),a=M(new Date(t.exportedAt).toLocaleString()),u=M(((p=t.buildInfo)==null?void 0:p.version)||"unknown"),d=M(((h=t.buildInfo)==null?void 0:h.commit)||"unknown"),E=M((g=t.buildInfo)!=null&&g.builtAt?new Date(t.buildInfo.builtAt).toLocaleString():"unknown"),o=`${t.stats.assemblies} assemblies | ${t.stats.parts} parts | ${t.stats.meshes} meshes`,m=ut({pageTitle:r,exportedLabel:a,buildVersionLabel:u,buildCommitLabel:d,buildBuiltAtLabel:E,statsHtml:M(o)});return`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${r}</title>
+    <style>
+${ct}    </style>
+  </head>
+${m}
 
     <script type="module">
       const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -56874,5 +56874,6 @@ export { OrbitControls };
       fitCameraToVisible();
       animate();
     <\/script>
+
   </body>
-</html>`},H=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),dt=(t,e,i="text/html;charset=utf-8")=>{const n=new Blob([t],{type:i}),r=URL.createObjectURL(n),a=document.createElement("a");a.href=r,a.download=e,a.style.visibility="hidden",document.body.appendChild(a),a.click(),document.body.removeChild(a),URL.revokeObjectURL(r)},$=t=>{const e=t.getCommittedMatrix??(n=>{var r;return(r=nt())==null?void 0:r.committedMatrix(n)}),i=st({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,getCommittedMatrix:e,objects:t.objects});return{payload:i,html:ut(i)}},mt=t=>$(t).html,ht=t=>{const{payload:e,html:i}=$(t),n=`${H(e.rootNodeName||"model")}_viewer.html`,r=H(t.outputName||n)||"model_viewer.html",a=r.toLowerCase().endsWith(".html")?r:`${r}.html`;return dt(i,a),a};export{O as StandaloneExportError,mt as exportStandaloneHtmlViewer,ht as exportStandaloneHtmlViewerAndDownload};
+</html>`},H=t=>t.replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,""),mt=(t,e,i="text/html;charset=utf-8")=>{const n=new Blob([t],{type:i}),r=URL.createObjectURL(n),a=document.createElement("a");a.href=r,a.download=e,a.style.visibility="hidden",document.body.appendChild(a),a.click(),document.body.removeChild(a),URL.revokeObjectURL(r)},$=t=>{const e=t.getCommittedMatrix??(n=>{var r;return(r=nt())==null?void 0:r.committedMatrix(n)}),i=st({tree:t.tree,rootNodeId:t.rootNodeId,fileName:t.fileName,getCommittedMatrix:e,objects:t.objects});return{payload:i,html:pt(i)}},ft=t=>$(t).html,gt=t=>{const{payload:e,html:i}=$(t),n=`${H(e.rootNodeName||"model")}_viewer.html`,r=H(t.outputName||n)||"model_viewer.html",a=r.toLowerCase().endsWith(".html")?r:`${r}.html`;return mt(i,a),a};export{O as StandaloneExportError,ft as exportStandaloneHtmlViewer,gt as exportStandaloneHtmlViewerAndDownload};

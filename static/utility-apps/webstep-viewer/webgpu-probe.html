@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WebGPU Compatibility Probe — StepView Pro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f141b;
+      --panel: #171f29;
+      --border: #2a3646;
+      --text: #e6edf3;
+      --muted: #93a2b7;
+      --pass: #1f883d;
+      --pass-bg: #122d1d;
+      --fail: #cf222e;
+      --fail-bg: #35161b;
+      --skip: #9a6700;
+      --skip-bg: #2e2411;
+      --accent: #4493f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    h2 { font-size: 15px; margin: 0 0 10px; color: var(--text); }
+    p.sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #223042;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #ffffff;
+    }
+    button:disabled { opacity: 0.55; cursor: default; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .pill-pass { background: var(--pass-bg); color: #56d364; border-color: #2ea043; }
+    .pill-fail { background: var(--fail-bg); color: #ff7b72; border-color: #f85149; }
+    .pill-skip { background: var(--skip-bg); color: #e3b341; border-color: #bb8009; }
+    .pill-run { background: #1c2d42; color: #79c0ff; border-color: #388bfd; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .card.danger {
+      border-color: #f85149;
+      background: #251317;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: minmax(200px, 290px) 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+    }
+    .kv .k { color: var(--muted); word-break: break-word; }
+    .kv .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-word; }
+    @media (max-width: 600px) {
+      .kv { grid-template-columns: 1fr; gap: 2px; }
+      .kv .k { margin-top: 6px; font-size: 12px; }
+    }
+    .tests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .test-item {
+      background: #121821;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .test-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-name { font-weight: 600; font-size: 13px; }
+    .test-meta { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .test-pic {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    canvas.strip {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      image-rendering: pixelated;
+      background: #0a0d12;
+    }
+    .legend { font-size: 11px; color: var(--muted); }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #121821;
+      color: var(--muted);
+    }
+    .chip.on { color: #7ee787; border-color: #2ea043; background: #102418; }
+    .chip.off { color: #8b949e; }
+    pre.json {
+      margin: 0;
+      padding: 10px;
+      background: #0b0f14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>WebGPU Compatibility Probe</h1>
+    <p class="sub">Standalone diagnostic page for StepView Pro. Checks browser/UA, Brave detection, adapter info, app limits &amp; features, first-instance draw paths (with and without <code>indirect-first-instance</code>), and device loss.</p>
+
+    <div class="toolbar">
+      <button id="copy-json" class="primary" type="button" disabled>Copy results (JSON)</button>
+      <button id="copy-text" type="button" disabled>Copy summary (text)</button>
+      <button id="rerun" type="button">Run again</button>
+      <span id="overall-badge" class="status-pill pill-run">RUNNING</span>
+    </div>
+
+    <div id="device-lost-card" class="card" hidden>
+      <h2>Device Loss</h2>
+      <div id="device-lost-body" class="kv"></div>
+    </div>
+
+    <div class="card">
+      <h2>Browser &amp; Device</h2>
+      <div id="browser-kv" class="kv"></div>
+    </div>
+
+    <div class="card">
+      <h2>WebGPU Adapter &amp; App Capability</h2>
+      <div id="adapter-kv" class="kv"></div>
+    </div>
+
+    <div class="card">
+      <h2>App Features &amp; Limits</h2>
+      <div id="features-wrap" style="margin-bottom: 10px;"></div>
+      <div id="limits-kv" class="kv"></div>
+    </div>
+
+    <div class="card">
+      <h2>Draw Tests — With <code>indirect-first-instance</code></h2>
+      <p class="sub" id="with-feature-note">Requests <code>indirect-first-instance</code> if supported by the adapter. Expected lit pixels: <code>0,1,4,5</code>.</p>
+      <div id="tests-with" class="tests-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Draw Tests — Without <code>indirect-first-instance</code></h2>
+      <p class="sub" id="without-feature-note">Requests <code>requiredFeatures: []</code>. Direct draws expect <code>0,1,4,5</code>; indirect draws with <code>firstInstance=4</code> must be skipped (expect <code>0,1</code>).</p>
+      <div id="tests-without" class="tests-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Raw JSON Output</h2>
+      <pre id="raw-json" class="json">Running...</pre>
+    </div>
+  </div>
+
+  <script type="module">
+    const APP_LIMIT_KEYS = [
+      'maxBufferSize',
+      'maxStorageBufferBindingSize',
+      'maxStorageBuffersPerShaderStage',
+      'maxStorageBuffersInVertexStage',
+      'maxStorageBuffersInFragmentStage',
+      'maxUniformBufferBindingSize',
+      'minUniformBufferOffsetAlignment',
+      'minStorageBufferOffsetAlignment',
+      'maxTextureDimension2D',
+      'maxComputeInvocationsPerWorkgroup',
+      'maxComputeWorkgroupStorageSize',
+      'maxBindGroups',
+      'maxVertexBuffers',
+      'maxColorAttachmentBytesPerSample',
+    ];
+
+    const APP_FEATURE_KEYS = [
+      'indirect-first-instance',
+      'depth32float-stencil8',
+      'timestamp-query',
+      'shader-f16',
+      'chromium-experimental-multi-draw-indirect',
+    ];
+
+    // Mirrors src/renderer/webgpuCapability.ts minimums.
+    const MIN_STORAGE_BUFFERS_PER_SHADER_STAGE = 2;
+    const MIN_BUFFER_SIZE = 128 * 1024 * 1024;
+    const MIN_COMPUTE_WORKGROUP_STORAGE_SIZE = 16384;
+    const MIN_COMPUTE_INVOCATIONS_PER_WORKGROUP = 64;
+
+    const $ = (id) => document.getElementById(id);
+
+    function el(tag, attrs = {}, children = []) {
+      const node = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'className') node.className = v;
+        else if (k === 'textContent') node.textContent = v;
+        else node.setAttribute(k, v);
+      }
+      for (const c of children) {
+        if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+        else if (c) node.appendChild(c);
+      }
+      return node;
+    }
+
+    function renderKv(container, rows) {
+      container.innerHTML = '';
+      for (const [k, v] of rows) {
+        container.appendChild(el('div', { className: 'k', textContent: k }));
+        container.appendChild(el('div', { className: 'v', textContent: v }));
+      }
+    }
+
+    function formatValue(v) {
+      if (v === null || v === undefined) return 'n/a';
+      if (typeof v === 'number') return v.toLocaleString('en-US');
+      return String(v);
+    }
+
+    function parseBrowser(ua, braveDetected, brands) {
+      const match = (re) => re.exec(ua)?.[1] ?? null;
+      const brand = (name) => brands.find((b) => b.brand === name)?.version ?? null;
+      const chromiumFromBrands = brand('Chromium');
+      const chromiumFromUa = match(/\b(?:Chrome|HeadlessChrome)\/([\d.]+)/);
+      const chromium = chromiumFromBrands ?? chromiumFromUa;
+      const webview = /;\s*wv\)/.test(ua);
+      if (braveDetected) {
+        return { name: 'Brave', version: brand('Brave') ?? chromiumFromUa, chromium, webview, brave: true };
+      }
+      const samsung = match(/\bSamsungBrowser\/([\d.]+)/);
+      if (samsung) return { name: 'Samsung Internet', version: samsung, chromium, webview, brave: false };
+      const edge = match(/\bEdgA?\/([\d.]+)/) ?? match(/\bEdgiOS\/([\d.]+)/);
+      if (edge) return { name: 'Edge', version: edge, chromium, webview, brave: false };
+      const opera = match(/\bOPR\/([\d.]+)/);
+      if (opera) return { name: 'Opera', version: opera, chromium, webview, brave: false };
+      const firefox = match(/\b(?:Firefox|FxiOS)\/([\d.]+)/);
+      if (firefox) return { name: 'Firefox', version: firefox, chromium, webview, brave: false };
+      if (webview && chromiumFromUa) return { name: 'Android WebView', version: chromiumFromUa, chromium, webview, brave: false };
+      if (chromiumFromUa) {
+        const chromeVer = brand('Google Chrome') ?? chromiumFromUa;
+        const name = /\bHeadlessChrome\//.test(ua) ? 'Chrome (Headless)' : 'Chrome';
+        return { name, version: chromeVer, chromium, webview, brave: false };
+      }
+      const safari = match(/\bVersion\/([\d.]+).*Safari\//);
+      if (safari) return { name: 'Safari', version: safari, chromium, webview, brave: false };
+      return { name: 'Unknown', version: null, chromium, webview, brave: false };
+    }
+
+    async function collectBrowserInfo() {
+      const ua = navigator.userAgent || '';
+      const hasBraveObj = navigator.brave !== undefined;
+      let isBraveResult = null;
+      if (hasBraveObj && typeof navigator.brave?.isBrave === 'function') {
+        try {
+          isBraveResult = Boolean(await navigator.brave.isBrave());
+        } catch {
+          isBraveResult = null;
+        }
+      }
+      const brave = Boolean(isBraveResult ?? hasBraveObj);
+
+      const uaData = navigator.userAgentData;
+      let brands = uaData?.brands ? [...uaData.brands] : [];
+      let highEntropy = null;
+      if (uaData?.getHighEntropyValues) {
+        try {
+          highEntropy = await uaData.getHighEntropyValues([
+            'fullVersionList',
+            'platformVersion',
+            'model',
+            'architecture',
+            'bitness',
+          ]);
+          if (Array.isArray(highEntropy?.fullVersionList) && highEntropy.fullVersionList.length) {
+            brands = highEntropy.fullVersionList;
+          }
+        } catch {
+          // Some WebViews reject high-entropy UA hints.
+        }
+      }
+
+      const parsed = parseBrowser(ua, brave, brands);
+      return {
+        ...parsed,
+        hasNavigatorBrave: hasBraveObj,
+        isBraveApi: isBraveResult,
+        userAgent: ua,
+        platform: uaData?.platform ?? null,
+        mobile: uaData?.mobile ?? null,
+        platformVersion: highEntropy?.platformVersion ?? null,
+        model: highEntropy?.model ?? null,
+        architecture: highEntropy?.architecture ?? null,
+        brands,
+        devicePixelRatio: window.devicePixelRatio || 1,
+        deviceMemory: navigator.deviceMemory ?? null,
+        hardwareConcurrency: navigator.hardwareConcurrency ?? null,
+        isSecureContext: window.isSecureContext,
+      };
+    }
+
+    async function readAdapterInfo(adapter) {
+      let rawInfo = adapter.info ?? null;
+      if (!rawInfo && typeof adapter.requestAdapterInfo === 'function') {
+        try {
+          rawInfo = await adapter.requestAdapterInfo();
+        } catch {
+          rawInfo = null;
+        }
+      }
+      const info = rawInfo || {};
+      return {
+        vendor: info.vendor ?? '',
+        architecture: info.architecture ?? '',
+        device: info.device ?? '',
+        description: info.description ?? '',
+        isFallbackAdapter: Boolean(info.isFallbackAdapter ?? adapter.isFallbackAdapter),
+        subgroupMinSize: info.subgroupMinSize ?? null,
+        subgroupMaxSize: info.subgroupMaxSize ?? null,
+      };
+    }
+
+    function readLimits(adapterLimits) {
+      const appLimits = {};
+      for (const k of APP_LIMIT_KEYS) {
+        const v = adapterLimits?.[k];
+        appLimits[k] = typeof v === 'number' ? v : null;
+      }
+      const allLimits = {};
+      if (adapterLimits) {
+        const keys = new Set([
+          ...Object.keys(adapterLimits),
+          ...Object.getOwnPropertyNames(Object.getPrototypeOf(adapterLimits) || {}),
+        ]);
+        for (const k of [...keys].sort()) {
+          if (k === 'constructor') continue;
+          try {
+            const v = adapterLimits[k];
+            if (typeof v === 'number') allLimits[k] = v;
+          } catch {
+            // ignore getters that throw
+          }
+        }
+      }
+      return { appLimits, allLimits };
+    }
+
+    function evaluateAppCapability(adapterInfo, appLimits, features) {
+      const checks = {
+        notFallbackAdapter: !adapterInfo.isFallbackAdapter,
+        maxStorageBuffersPerShaderStage: (appLimits.maxStorageBuffersPerShaderStage ?? 0) >= MIN_STORAGE_BUFFERS_PER_SHADER_STAGE,
+        maxBufferSize: (appLimits.maxBufferSize ?? 0) >= MIN_BUFFER_SIZE,
+        computeWorkgroup:
+          (appLimits.maxComputeWorkgroupStorageSize ?? 0) >= MIN_COMPUTE_WORKGROUP_STORAGE_SIZE ||
+          (appLimits.maxComputeInvocationsPerWorkgroup ?? 0) >= MIN_COMPUTE_INVOCATIONS_PER_WORKGROUP,
+      };
+      const available = Object.values(checks).every(Boolean);
+      const hasIndirectFirstInstance = features.includes('indirect-first-instance');
+      return {
+        available,
+        drawPath: hasIndirectFirstInstance ? 'indirect' : 'direct',
+        checks,
+      };
+    }
+
+    function drawTestPicture(canvas, expectedSlots, rgbaBytes) {
+      const w = 192;
+      const h = 42;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0a0d12';
+      ctx.fillRect(0, 0, w, h);
+
+      const cellW = w / 8;
+      const expectedSet = new Set(expectedSlots);
+
+      for (let i = 0; i < 8; i++) {
+        const x = i * cellW;
+        // Top row (y=2..14): expected pattern
+        ctx.fillStyle = expectedSet.has(i) ? '#2ea043' : '#1b222c';
+        ctx.fillRect(x + 2, 2, cellW - 4, 12);
+
+        // Bottom row (y=18..32): actual GPU readback RGBA
+        const r = rgbaBytes ? rgbaBytes[i * 4] : 0;
+        const g = rgbaBytes ? rgbaBytes[i * 4 + 1] : 0;
+        const b = rgbaBytes ? rgbaBytes[i * 4 + 2] : 0;
+        const a = rgbaBytes ? rgbaBytes[i * 4 + 3] : 0;
+        if (a > 0 && (r > 0 || g > 0 || b > 0)) {
+          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        } else {
+          ctx.fillStyle = '#141920';
+        }
+        ctx.fillRect(x + 2, 17, cellW - 4, 14);
+
+        // Slot index label
+        ctx.fillStyle = '#93a2b7';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(i), x + cellW / 2, 40);
+      }
+    }
+
+    function renderTestCard(container, testResult) {
+      const statusClass =
+        testResult.status === 'PASS' ? 'pill-pass' : testResult.status === 'FAIL' ? 'pill-fail' : 'pill-skip';
+      const canvas = el('canvas', { className: 'strip', width: '192', height: '42' });
+      drawTestPicture(canvas, testResult.expectedSlots, testResult.rgba);
+
+      const details = [
+        `expected: [${testResult.expected}]`,
+        `actual: [${testResult.actual ?? 'n/a'}]`,
+      ];
+      if (testResult.note) details.push(testResult.note);
+      if (testResult.errors?.length) details.push(`errors: ${testResult.errors.join('; ')}`);
+
+      const card = el('div', { className: 'test-item' }, [
+        el('div', { className: 'test-head' }, [
+          el('span', { className: 'test-name', textContent: testResult.label }),
+          el('span', { className: `status-pill ${statusClass}`, textContent: testResult.status }),
+        ]),
+        el('div', { className: 'test-pic' }, [
+          canvas,
+          el('div', { className: 'legend' }, [
+            el('div', { textContent: 'Top: expected' }),
+            el('div', { textContent: 'Bottom: GPU px' }),
+          ]),
+        ]),
+        el('div', { className: 'test-meta', textContent: details.join(' | ') }),
+      ]);
+      container.appendChild(card);
+    }
+
+    async function acquireAdapter(powerPreference, forceFallback) {
+      let adapter = await navigator.gpu.requestAdapter({
+        powerPreference,
+        ...(forceFallback ? { forceFallbackAdapter: true } : {}),
+      });
+      let usedFallbackAfterNullHardware = false;
+      if (!adapter && !forceFallback) {
+        const fallbackAdapter = await navigator.gpu.requestAdapter({ forceFallbackAdapter: true });
+        if (fallbackAdapter) {
+          adapter = fallbackAdapter;
+          usedFallbackAfterNullHardware = true;
+        }
+      }
+      return { adapter, usedFallbackAfterNullHardware };
+    }
+
+    async function runSuite(getAdapter, withFeature, onDeviceLost, suiteContainer, registerDevice) {
+      const adapter = await getAdapter();
+      if (!adapter) {
+        const suite = {
+          requestedFeature: withFeature,
+          featureEnabled: false,
+          skipped: false,
+          skipReason: null,
+          deviceError: 'requestAdapter returned null',
+          tests: {},
+          passed: 0,
+          failed: 1,
+        };
+        suiteContainer.innerHTML = '';
+        suiteContainer.appendChild(
+          el('div', { className: 'test-item' }, [
+            el('div', { className: 'test-head' }, [
+              el('span', { className: 'test-name', textContent: 'requestAdapter' }),
+              el('span', { className: 'status-pill pill-fail', textContent: 'FAIL' }),
+            ]),
+            el('div', { className: 'test-meta', textContent: suite.deviceError }),
+          ]),
+        );
+        return suite;
+      }
+
+      const hasFeature = adapter.features.has('indirect-first-instance');
+      const suite = {
+        requestedFeature: withFeature,
+        featureEnabled: false,
+        skipped: false,
+        skipReason: null,
+        deviceError: null,
+        tests: {},
+        passed: 0,
+        failed: 0,
+      };
+
+      if (withFeature && !hasFeature) {
+        suite.skipped = true;
+        suite.skipReason = 'Adapter does not expose indirect-first-instance';
+        suiteContainer.innerHTML = '';
+        suiteContainer.appendChild(
+          el('div', { className: 'test-item' }, [
+            el('div', { className: 'test-head' }, [
+              el('span', { className: 'test-name', textContent: 'All with-feature tests' }),
+              el('span', { className: 'status-pill pill-skip', textContent: 'SKIP' }),
+            ]),
+            el('div', { className: 'test-meta', textContent: suite.skipReason }),
+          ]),
+        );
+        return suite;
+      }
+
+      let device;
+      try {
+        device = await adapter.requestDevice({
+          requiredFeatures: withFeature ? ['indirect-first-instance'] : [],
+        });
+      } catch (err) {
+        suite.deviceError = String(err?.message ?? err);
+        suiteContainer.innerHTML = '';
+        suiteContainer.appendChild(
+          el('div', { className: 'test-item' }, [
+            el('div', { className: 'test-head' }, [
+              el('span', { className: 'test-name', textContent: 'requestDevice' }),
+              el('span', { className: 'status-pill pill-fail', textContent: 'FAIL' }),
+            ]),
+            el('div', { className: 'test-meta', textContent: suite.deviceError }),
+          ]),
+        );
+        suite.failed = 1;
+        return suite;
+      }
+
+      suite.featureEnabled = device.features.has('indirect-first-instance');
+      const devEntry = registerDevice(device);
+      const suiteUncaptured = [];
+      device.addEventListener('uncapturederror', (ev) => {
+        suiteUncaptured.push(String(ev.error?.message ?? ev.error));
+      });
+      device.lost.then((info) => {
+        if (devEntry.destroyed) return;
+        onDeviceLost({
+          suite: withFeature ? 'withFeature' : 'withoutFeature',
+          reason: info?.reason ?? 'unknown',
+          message: info?.message ?? '',
+          at: new Date().toISOString(),
+        });
+      });
+
+      const mod = device.createShaderModule({
+        code: `
+          @vertex fn vs(@builtin(instance_index) ii: u32) -> @builtin(position) vec4f {
+            let x = (f32(ii) + 0.5) / 8.0 * 2.0 - 1.0;
+            return vec4f(x, 0.0, 0.0, 1.0);
+          }
+          @fragment fn fs() -> @location(0) vec4f {
+            return vec4f(0.25, 0.95, 0.45, 1.0);
+          }
+        `,
+      });
+
+      const pipe = device.createRenderPipeline({
+        layout: 'auto',
+        vertex: { module: mod, entryPoint: 'vs' },
+        fragment: { module: mod, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] },
+        primitive: { topology: 'point-list' },
+      });
+
+      const ib = device.createBuffer({
+        size: 4,
+        usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
+      });
+      device.queue.writeBuffer(ib, 0, new Uint32Array([0]));
+
+      // drawIndirect args: vertexCount, instanceCount, firstVertex, firstInstance (16 bytes each)
+      const indirectDrawArgs = new Uint32Array([1, 2, 0, 0, 1, 2, 0, 4]);
+      const indirectDrawBuf = device.createBuffer({
+        size: indirectDrawArgs.byteLength,
+        usage: GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST,
+      });
+      device.queue.writeBuffer(indirectDrawBuf, 0, indirectDrawArgs);
+
+      // drawIndexedIndirect args: indexCount, instanceCount, firstIndex, baseVertex, firstInstance (20 bytes each)
+      const indirectIndexedArgs = new Uint32Array([1, 2, 0, 0, 0, 1, 2, 0, 0, 4]);
+      const indirectIndexedBuf = device.createBuffer({
+        size: indirectIndexedArgs.byteLength,
+        usage: GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST,
+      });
+      device.queue.writeBuffer(indirectIndexedBuf, 0, indirectIndexedArgs);
+
+      // Vertex storage-buffer probe (mirrors parts[visible[instance_index]] in standard.wgsl)
+      const canVertexStorage =
+        (device.limits.maxStorageBuffersPerShaderStage ?? 0) >= 2 &&
+        (device.limits.maxStorageBuffersInVertexStage ?? 2) >= 2;
+      let storagePipe = null;
+      let storageBg = null;
+      if (canVertexStorage) {
+        const storageMod = device.createShaderModule({
+          code: `
+            struct Part {
+              slot: u32,
+              pad0: u32,
+              pad1: u32,
+              pad2: u32,
+              color: vec4f,
+            }
+            @group(0) @binding(0) var<storage, read> visible: array<u32>;
+            @group(0) @binding(1) var<storage, read> parts: array<Part>;
+            struct VsOut {
+              @builtin(position) pos: vec4f,
+              @location(0) color: vec4f,
+            }
+            @vertex fn vs(@builtin(instance_index) ii: u32) -> VsOut {
+              let part = parts[visible[ii]];
+              let x = (f32(part.slot) + 0.5) / 8.0 * 2.0 - 1.0;
+              return VsOut(vec4f(x, 0.0, 0.0, 1.0), part.color);
+            }
+            @fragment fn fs(in: VsOut) -> @location(0) vec4f {
+              return in.color;
+            }
+          `,
+        });
+        storagePipe = device.createRenderPipeline({
+          layout: 'auto',
+          vertex: { module: storageMod, entryPoint: 'vs' },
+          fragment: { module: storageMod, entryPoint: 'fs', targets: [{ format: 'rgba8unorm' }] },
+          primitive: { topology: 'point-list' },
+        });
+        const visBuf = device.createBuffer({
+          size: 32,
+          usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        });
+        device.queue.writeBuffer(visBuf, 0, new Uint32Array([0, 1, 2, 3, 4, 5, 6, 7]));
+
+        const partsBuf = device.createBuffer({
+          size: 8 * 32,
+          usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        });
+        const partBuf = new ArrayBuffer(8 * 32);
+        const u32View = new Uint32Array(partBuf);
+        const f32View = new Float32Array(partBuf);
+        const expectedSlotsSet = new Set([0, 1, 4, 5]);
+        for (let i = 0; i < 8; i++) {
+          const base = i * 8;
+          u32View[base] = i;
+          // Expected slots are green; unexpected slots are red so wrong indexing shows visually.
+          if (expectedSlotsSet.has(i)) {
+            f32View[base + 4] = 0.25;
+            f32View[base + 5] = 0.95;
+            f32View[base + 6] = 0.45;
+            f32View[base + 7] = 1.0;
+          } else {
+            f32View[base + 4] = 1.0;
+            f32View[base + 5] = 0.15;
+            f32View[base + 6] = 0.15;
+            f32View[base + 7] = 1.0;
+          }
+        }
+        device.queue.writeBuffer(partsBuf, 0, partBuf);
+        storageBg = device.createBindGroup({
+          layout: storagePipe.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: { buffer: visBuf } },
+            { binding: 1, resource: { buffer: partsBuf } },
+          ],
+        });
+      }
+
+      const indirectExpected = suite.featureEnabled ? [0, 1, 4, 5] : [0, 1];
+      const testSpecs = [
+        {
+          id: 'directDraw',
+          label: 'draw (direct, pass)',
+          expectedSlots: [0, 1, 4, 5],
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.draw(1, 2, 0, 0);
+            p.draw(1, 2, 0, 4);
+          },
+          bundle: false,
+        },
+        {
+          id: 'directDrawIndexed',
+          label: 'drawIndexed (direct, pass)',
+          expectedSlots: [0, 1, 4, 5],
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.setIndexBuffer(ib, 'uint32');
+            p.drawIndexed(1, 2, 0, 0, 0);
+            p.drawIndexed(1, 2, 0, 0, 4);
+          },
+          bundle: false,
+        },
+        {
+          id: 'directDrawBundle',
+          label: 'draw (direct, bundle)',
+          expectedSlots: [0, 1, 4, 5],
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.draw(1, 2, 0, 0);
+            p.draw(1, 2, 0, 4);
+          },
+          bundle: true,
+        },
+        {
+          id: 'directDrawIndexedBundle',
+          label: 'drawIndexed (direct, bundle)',
+          expectedSlots: [0, 1, 4, 5],
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.setIndexBuffer(ib, 'uint32');
+            p.drawIndexed(1, 2, 0, 0, 0);
+            p.drawIndexed(1, 2, 0, 0, 4);
+          },
+          bundle: true,
+        },
+        {
+          id: 'indirectDraw',
+          label: 'drawIndirect (pass)',
+          expectedSlots: indirectExpected,
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.drawIndirect(indirectDrawBuf, 0);
+            p.drawIndirect(indirectDrawBuf, 16);
+          },
+          bundle: false,
+        },
+        {
+          id: 'indirectDrawIndexed',
+          label: 'drawIndexedIndirect (pass)',
+          expectedSlots: indirectExpected,
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.setIndexBuffer(ib, 'uint32');
+            p.drawIndexedIndirect(indirectIndexedBuf, 0);
+            p.drawIndexedIndirect(indirectIndexedBuf, 20);
+          },
+          bundle: false,
+        },
+        {
+          id: 'indirectDrawBundle',
+          label: 'drawIndirect (bundle)',
+          expectedSlots: indirectExpected,
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.drawIndirect(indirectDrawBuf, 0);
+            p.drawIndirect(indirectDrawBuf, 16);
+          },
+          bundle: true,
+        },
+        {
+          id: 'indirectDrawIndexedBundle',
+          label: 'drawIndexedIndirect (bundle)',
+          expectedSlots: indirectExpected,
+          record: (p) => {
+            p.setPipeline(pipe);
+            p.setIndexBuffer(ib, 'uint32');
+            p.drawIndexedIndirect(indirectIndexedBuf, 0);
+            p.drawIndexedIndirect(indirectIndexedBuf, 20);
+          },
+          bundle: true,
+        },
+        {
+          id: 'indirectStorageIndexedBundle',
+          label: 'drawIndexedIndirect + vertex storage (bundle)',
+          expectedSlots: indirectExpected,
+          skipReason: canVertexStorage ? null : 'Adapter does not expose 2 storage buffers in vertex stage',
+          checkColor: true,
+          record: (p) => {
+            p.setPipeline(storagePipe);
+            p.setBindGroup(0, storageBg);
+            p.setIndexBuffer(ib, 'uint32');
+            p.drawIndexedIndirect(indirectIndexedBuf, 0);
+            p.drawIndexedIndirect(indirectIndexedBuf, 20);
+          },
+          bundle: true,
+        },
+      ];
+
+      suiteContainer.innerHTML = '';
+
+      for (const spec of testSpecs) {
+        if (spec.skipReason) {
+          const item = {
+            label: spec.label,
+            status: 'SKIP',
+            expectedSlots: spec.expectedSlots,
+            expected: spec.expectedSlots.join(','),
+            actual: null,
+            note: spec.skipReason,
+            errors: [],
+            rgba: null,
+          };
+          suite.tests[spec.id] = {
+            status: item.status,
+            expected: item.expected,
+            actual: item.actual,
+            note: item.note,
+            errors: item.errors,
+          };
+          renderTestCard(suiteContainer, item);
+          continue;
+        }
+
+        const errors = [];
+        let rgba = null;
+        let actual = null;
+        let colorOk = true;
+        let note = null;
+
+        try {
+          device.pushErrorScope('validation');
+          device.pushErrorScope('out-of-memory');
+          device.pushErrorScope('internal');
+
+          const tex = device.createTexture({
+            size: [8, 1],
+            format: 'rgba8unorm',
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+          });
+          const rb = device.createBuffer({
+            size: 256,
+            usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+          });
+          const enc = device.createCommandEncoder();
+          const pass = enc.beginRenderPass({
+            colorAttachments: [
+              {
+                view: tex.createView(),
+                loadOp: 'clear',
+                clearValue: [0, 0, 0, 0],
+                storeOp: 'store',
+              },
+            ],
+          });
+          if (spec.bundle) {
+            const be = device.createRenderBundleEncoder({ colorFormats: ['rgba8unorm'] });
+            spec.record(be);
+            pass.executeBundles([be.finish()]);
+          } else {
+            spec.record(pass);
+          }
+          pass.end();
+          enc.copyTextureToBuffer({ texture: tex }, { buffer: rb, bytesPerRow: 256 }, [8, 1]);
+          device.queue.submit([enc.finish()]);
+
+          for (let s = 0; s < 3; s++) {
+            const scopeErr = await device.popErrorScope();
+            if (scopeErr) errors.push(String(scopeErr.message ?? scopeErr));
+          }
+
+          await rb.mapAsync(GPUMapMode.READ);
+          rgba = new Uint8Array(rb.getMappedRange()).slice(0, 32);
+          rb.unmap();
+
+          const lit = [];
+          for (let i = 0; i < 8; i++) {
+            const r = rgba[i * 4];
+            const g = rgba[i * 4 + 1];
+            const b = rgba[i * 4 + 2];
+            const a = rgba[i * 4 + 3];
+            if (a > 0 && (r > 0 || g > 0 || b > 0)) {
+              lit.push(i);
+              if (spec.checkColor && r > g) {
+                colorOk = false;
+                note = `wrong color at slot ${i} (rgb=${r},${g},${b})`;
+              }
+            }
+          }
+          actual = lit.join(',');
+        } catch (err) {
+          errors.push(String(err?.message ?? err));
+        }
+
+        const expected = spec.expectedSlots.join(',');
+        const pass = actual === expected && errors.length === 0 && colorOk;
+        if (pass) suite.passed++;
+        else suite.failed++;
+
+        const cardItem = {
+          label: spec.label,
+          status: pass ? 'PASS' : 'FAIL',
+          expectedSlots: spec.expectedSlots,
+          expected,
+          actual,
+          note,
+          errors,
+          rgba,
+        };
+        suite.tests[spec.id] = {
+          status: cardItem.status,
+          expected,
+          actual,
+          ...(note ? { note } : {}),
+          errors,
+        };
+        renderTestCard(suiteContainer, cardItem);
+      }
+
+      if (suiteUncaptured.length) {
+        suite.uncapturedErrors = suiteUncaptured;
+      }
+      return suite;
+    }
+
+    function buildTextSummary(res) {
+      const lines = [];
+      const b = res.browser;
+      lines.push(`Browser: ${b.name}${b.version ? ' ' + b.version : ''}${b.webview ? ' (WebView)' : ''}${b.chromium ? ' | Chromium ' + b.chromium : ''}${b.brave ? ' | Brave' : ''}`);
+      if (b.model || b.platform || b.platformVersion) {
+        lines.push(`Device: ${[b.model, b.platform, b.platformVersion].filter(Boolean).join(' / ')}`);
+      }
+      lines.push(`UA: ${b.userAgent}`);
+      if (res.adapter) {
+        const a = res.adapter;
+        lines.push(`Adapter: vendor=${a.vendor || '(hidden)'}, arch=${a.architecture || '(hidden)'}, device=${a.device || '(hidden)'}, desc=${a.description || '(hidden)'}, fallback=${a.isFallbackAdapter}`);
+      } else {
+        lines.push(`Adapter: none (${res.error || 'unavailable'})`);
+      }
+      if (res.appCapability) {
+        lines.push(`App capability: available=${res.appCapability.available}, drawPath=${res.appCapability.drawPath}`);
+      }
+      if (res.suites?.withFeature) {
+        const s = res.suites.withFeature;
+        lines.push(`With indirect-first-instance (${s.skipped ? 'SKIP: ' + s.skipReason : s.passed + ' pass, ' + s.failed + ' fail'}):`);
+        for (const [k, t] of Object.entries(s.tests || {})) {
+          lines.push(`  - ${k}: ${t.status} (expected=${t.expected}, actual=${t.actual})`);
+        }
+      }
+      if (res.suites?.withoutFeature) {
+        const s = res.suites.withoutFeature;
+        lines.push(`Without indirect-first-instance (${s.passed} pass, ${s.failed} fail):`);
+        for (const [k, t] of Object.entries(s.tests || {})) {
+          lines.push(`  - ${k}: ${t.status} (expected=${t.expected}, actual=${t.actual})`);
+        }
+      }
+      if (res.deviceLost?.length) {
+        lines.push(`Device lost: ${JSON.stringify(res.deviceLost)}`);
+      }
+      return lines.join('\n') + '\n\n' + JSON.stringify(res, null, 2);
+    }
+
+    async function copyText(text, btn, labelAfter) {
+      const prev = btn.textContent;
+      let ok = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          ok = false;
+        }
+      }
+      if (!ok) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        ta.remove();
+      }
+      btn.textContent = ok ? labelAfter : 'Copy failed';
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1800);
+    }
+
+    let latestResults = null;
+    let currentRunId = 0;
+    let probeInFlight = false;
+    const activeDevices = [];
+
+    function releaseActiveDevices() {
+      for (const entry of activeDevices.splice(0)) {
+        entry.destroyed = true;
+        try {
+          entry.device.destroy();
+        } catch {
+          // ignore destroy errors on already-lost devices
+        }
+      }
+    }
+
+    function publishResults(res, runId) {
+      if (runId !== currentRunId) return;
+      latestResults = res;
+      window.__webgpuProbeResults = res;
+      $('raw-json').textContent = JSON.stringify(res, null, 2);
+      $('copy-json').disabled = false;
+      $('copy-text').disabled = false;
+      console.log('PROBE ' + JSON.stringify(res));
+    }
+
+    async function runProbe() {
+      if (probeInFlight) return;
+      probeInFlight = true;
+      const runId = ++currentRunId;
+      releaseActiveDevices();
+
+      const overallBadge = $('overall-badge');
+      overallBadge.className = 'status-pill pill-run';
+      overallBadge.textContent = 'RUNNING';
+      $('rerun').disabled = true;
+      $('copy-json').disabled = true;
+      $('copy-text').disabled = true;
+      $('device-lost-card').hidden = true;
+      $('tests-with').innerHTML = '';
+      $('tests-without').innerHTML = '';
+      $('raw-json').textContent = 'Running...';
+
+      const params = new URLSearchParams(location.search);
+      const forceFallback = params.get('fallback') === '1' || params.get('adapter') === 'fallback';
+      const powerPreference = params.get('power') === 'low-power' ? 'low-power' : 'high-performance';
+
+      const res = {
+        timestamp: new Date().toISOString(),
+        options: { powerPreference, forceFallback },
+        browser: await collectBrowserInfo(),
+        adapter: null,
+        features: [],
+        appFeatures: {},
+        appLimits: {},
+        allLimits: {},
+        appCapability: null,
+        suites: {},
+        deviceLost: [],
+        error: null,
+        done: false,
+      };
+
+      const b = res.browser;
+      renderKv($('browser-kv'), [
+        ['Browser', `${b.name}${b.version ? ' ' + b.version : ''}${b.webview ? ' (WebView)' : ''}`],
+        ['Chromium version', b.chromium ?? 'n/a'],
+        ['Brave (navigator.brave)', `${b.brave ? 'yes' : 'no'} (obj=${b.hasNavigatorBrave}, isBrave=${b.isBraveApi})`],
+        ['Model / Platform', `${b.model ?? 'n/a'} / ${b.platform ?? 'n/a'} ${b.platformVersion ?? ''}`.trim()],
+        ['DPR / Cores / Mem', `dpr=${b.devicePixelRatio}, cores=${b.hardwareConcurrency ?? 'n/a'}, mem=${b.deviceMemory ?? 'n/a'} GiB`],
+        ['Secure context', b.isSecureContext ? 'yes' : 'no (WebGPU requires HTTPS or 127.0.0.1)'],
+        ['User-Agent', b.userAgent || 'n/a'],
+      ]);
+
+      const onDeviceLost = (ev) => {
+        if (runId !== currentRunId) return;
+        res.deviceLost.push(ev);
+        const card = $('device-lost-card');
+        card.hidden = false;
+        card.className = 'card danger';
+        renderKv(
+          $('device-lost-body'),
+          res.deviceLost.flatMap((d, idx) => [
+            [`Loss #${idx + 1} suite`, d.suite],
+            [`Loss #${idx + 1} reason`, d.reason],
+            [`Loss #${idx + 1} message`, d.message || '(empty)'],
+            [`Loss #${idx + 1} time`, d.at],
+          ]),
+        );
+        overallBadge.className = 'status-pill pill-fail';
+        overallBadge.textContent = 'DEVICE LOST';
+        publishResults(res, runId);
+      };
+
+      const registerDevice = (device) => {
+        const entry = { device, runId, destroyed: false };
+        activeDevices.push(entry);
+        return entry;
+      };
+
+      try {
+        if (!navigator.gpu) {
+          res.error = 'navigator.gpu is not available';
+          renderKv($('adapter-kv'), [['Status', res.error]]);
+          overallBadge.className = 'status-pill pill-fail';
+          overallBadge.textContent = 'NO WEBGPU';
+          res.done = true;
+          publishResults(res, runId);
+          return;
+        }
+
+        const first = await acquireAdapter(powerPreference, forceFallback);
+        const adapter = first.adapter;
+        if (first.usedFallbackAfterNullHardware) {
+          res.options.usedFallbackAfterNullHardware = true;
+        }
+        if (!adapter) {
+          res.error = 'requestAdapter returned null';
+          renderKv($('adapter-kv'), [['Status', res.error]]);
+          overallBadge.className = 'status-pill pill-fail';
+          overallBadge.textContent = 'NO ADAPTER';
+          res.done = true;
+          publishResults(res, runId);
+          return;
+        }
+
+        res.adapter = await readAdapterInfo(adapter);
+        res.features = [...adapter.features].sort();
+        for (const f of APP_FEATURE_KEYS) {
+          res.appFeatures[f] = adapter.features.has(f);
+        }
+        const { appLimits, allLimits } = readLimits(adapter.limits);
+        res.appLimits = appLimits;
+        res.allLimits = allLimits;
+        res.appCapability = evaluateAppCapability(res.adapter, appLimits, res.features);
+
+        const hiddenLabel = (s) => (s ? s : '(hidden by the browser)');
+        renderKv($('adapter-kv'), [
+          ['Vendor', hiddenLabel(res.adapter.vendor)],
+          ['Architecture', hiddenLabel(res.adapter.architecture)],
+          ['Device', hiddenLabel(res.adapter.device)],
+          ['Description', hiddenLabel(res.adapter.description)],
+          ['isFallbackAdapter', res.adapter.isFallbackAdapter ? 'yes (software)' : 'no (hardware)'],
+          ['App capability', `${res.appCapability.available ? 'PASS' : 'FAIL'} (drawPath=${res.appCapability.drawPath})`],
+        ]);
+
+        const featuresWrap = $('features-wrap');
+        featuresWrap.innerHTML = '';
+        const appChips = el('div', { className: 'chip-list', style: 'margin-bottom: 8px;' });
+        for (const f of APP_FEATURE_KEYS) {
+          const has = res.appFeatures[f];
+          appChips.appendChild(el('span', { className: `chip ${has ? 'on' : 'off'}`, textContent: `${f}: ${has ? 'yes' : 'no'}` }));
+        }
+        featuresWrap.appendChild(appChips);
+        featuresWrap.appendChild(
+          el('div', {
+            className: 'test-meta',
+            textContent: `All adapter features (${res.features.length}): ${res.features.join(', ') || '(none)'}`,
+          }),
+        );
+
+        renderKv(
+          $('limits-kv'),
+          APP_LIMIT_KEYS.map((k) => [k, formatValue(appLimits[k])]),
+        );
+
+        // An adapter is consumed once requestDevice() succeeds, so each suite gets a fresh adapter.
+        let initialAdapter = adapter;
+        const nextAdapter = async () => {
+          if (initialAdapter) {
+            const a = initialAdapter;
+            initialAdapter = null;
+            return a;
+          }
+          return (await acquireAdapter(powerPreference, forceFallback)).adapter;
+        };
+
+        res.suites.withFeature = await runSuite(nextAdapter, true, onDeviceLost, $('tests-with'), registerDevice);
+        res.suites.withoutFeature = await runSuite(nextAdapter, false, onDeviceLost, $('tests-without'), registerDevice);
+
+        const totalFail = (res.suites.withFeature.failed || 0) + (res.suites.withoutFeature.failed || 0) + res.deviceLost.length;
+        overallBadge.className = `status-pill ${totalFail === 0 ? 'pill-pass' : 'pill-fail'}`;
+        overallBadge.textContent = totalFail === 0 ? 'ALL PASS' : `${totalFail} FAILED`;
+      } catch (err) {
+        res.error = String(err?.stack ?? err);
+        overallBadge.className = 'status-pill pill-fail';
+        overallBadge.textContent = 'ERROR';
+      } finally {
+        probeInFlight = false;
+        $('rerun').disabled = false;
+      }
+
+      res.done = true;
+      publishResults(res, runId);
+    }
+
+    $('copy-json').addEventListener('click', () => {
+      if (!latestResults) return;
+      copyText(JSON.stringify(latestResults, null, 2), $('copy-json'), 'Copied JSON!');
+    });
+
+    $('copy-text').addEventListener('click', () => {
+      if (!latestResults) return;
+      copyText(buildTextSummary(latestResults), $('copy-text'), 'Copied summary!');
+    });
+
+    $('rerun').addEventListener('click', () => {
+      runProbe();
+    });
+
+    runProbe();
+  </script>
+</body>
+</html>
