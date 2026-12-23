@@ -1,0 +1,1 @@
+import{r as c,B as t,c as d}from"./index-CF83ECTb.js";const s=()=>{const o=c();return new Promise(r=>{const a=e=>{console.warn("[blockCache] The block database could not be deleted:",e),r("failed")};try{const e=indexedDB.deleteDatabase(t);e.onsuccess=()=>{d(o),r("deleted")},e.onblocked=()=>r("blocked"),e.onerror=()=>a(e.error)}catch(e){a(e)}})};export{s as deleteBlockDatabase};
