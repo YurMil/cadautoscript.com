@@ -7,6 +7,7 @@ import {useI18n} from '@site/src/contexts/I18nContext';
 import {consumeReturnTo} from '@site/src/utils/authRedirect';
 import {authErrorMessageKey, classifyAuthError} from '@site/src/lib/authErrors';
 import {logger} from '@site/src/lib/logger';
+import {flushPendingTermsAcceptance} from '@site/src/shared/legal/termsAcceptance';
 
 type Status = 'working' | 'error';
 
@@ -51,6 +52,12 @@ export default function AuthCallbackPage() {
             }
           }
         }
+
+        // Bounded wait: the record matters, but must not hold up sign-in.
+        await Promise.race([
+          flushPendingTermsAcceptance(),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]);
 
         const returnTo = consumeReturnTo('/');
         window.location.replace(returnTo);
