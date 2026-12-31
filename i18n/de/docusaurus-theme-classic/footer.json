@@ -27,10 +27,6 @@
     "message": "GitHub",
     "description": "The label of footer link with label=GitHub linking to https://github.com/YurMil/cadautoscript.com"
   },
-  "copyright": {
-    "message": "Copyright 2026 CAD AutoScript. Erstellt mit Docusaurus.",
-    "description": "The footer copyright"
-  },
   "link.item.label.Calculators": {
     "message": "Rechner",
     "description": "The label of footer link with label=Calculators"
@@ -58,5 +54,25 @@
   "link.item.label.Mini Games": {
     "message": "Mini-Spiele",
     "description": "The label of footer link with label=Mini Games linking to /mini-games/"
+  },
+  "link.title.Legal": {
+    "message": "Rechtliches",
+    "description": "The title of the footer links column with title=Legal in the footer"
+  },
+  "link.item.label.Terms of Service": {
+    "message": "Nutzungsbedingungen",
+    "description": "The label of footer link with label=Terms of Service linking to /legal/terms/"
+  },
+  "link.item.label.Subscription Terms": {
+    "message": "Abonnementbedingungen",
+    "description": "The label of footer link with label=Subscription Terms linking to /legal/subscription-terms/"
+  },
+  "link.item.label.Privacy Policy": {
+    "message": "Datenschutzerklärung",
+    "description": "The label of footer link with label=Privacy Policy linking to /legal/privacy/"
+  },
+  "copyright": {
+    "message": "Copyright 2026 CAD AutoScript. Betrieben von Osmyka OÜ. Erstellt mit Docusaurus.",
+    "description": "The footer copyright"
   }
 }

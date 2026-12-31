@@ -219,8 +219,16 @@ const config: Config = {
             {label: 'GitHub', href: 'https://github.com/YurMil/cadautoscript.com'},
           ],
         },
+        {
+          title: 'Legal',
+          items: [
+            {label: 'Terms of Service', to: '/legal/terms/'},
+            {label: 'Subscription Terms', to: '/legal/subscription-terms/'},
+            {label: 'Privacy Policy', to: '/legal/privacy/'},
+          ],
+        },
       ],
-      copyright: `Copyright ${new Date().getFullYear()} CAD AutoScript. Built with Docusaurus.`,
+      copyright: `Copyright ${new Date().getFullYear()} CAD AutoScript. Operated by Osmyka OÜ. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,
