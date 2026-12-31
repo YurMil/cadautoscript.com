@@ -475,6 +475,11 @@ export const de: TranslationDict = {
     cancel: 'Abbrechen',
     error: 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
     signingIn: 'Anmeldung läuft…',
+    legalBefore: 'Mit dem Fortfahren akzeptieren Sie die ',
+    legalTerms: 'Nutzungsbedingungen',
+    legalBetween: ' und nehmen die ',
+    legalPrivacy: 'Datenschutzerklärung',
+    legalAfter: ' zur Kenntnis.',
   },
   authErrors: {
     offline: 'Sie scheinen offline zu sein. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',

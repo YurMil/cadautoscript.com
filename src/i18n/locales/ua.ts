@@ -475,6 +475,11 @@ export const ua: TranslationDict = {
     cancel: 'Скасувати',
     error: 'Не вдалося увійти. Спробуйте ще раз.',
     signingIn: 'Виконується вхід…',
+    legalBefore: 'Продовжуючи, ви приймаєте ',
+    legalTerms: 'Умови використання',
+    legalBetween: ' та підтверджуєте, що ознайомилися з ',
+    legalPrivacy: 'Політикою конфіденційності',
+    legalAfter: '.',
   },
   authErrors: {
     offline: 'Схоже, ви не в мережі. Перевірте підключення та спробуйте знову.',

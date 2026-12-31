@@ -475,6 +475,11 @@ export const et: TranslationDict = {
     cancel: 'Tühista',
     error: 'Sisselogimine ebaõnnestus. Proovi uuesti.',
     signingIn: 'Sisselogimine…',
+    legalBefore: 'Jätkates nõustud ',
+    legalTerms: 'kasutustingimustega',
+    legalBetween: ' ja kinnitad, et oled tutvunud ',
+    legalPrivacy: 'privaatsuspoliitikaga',
+    legalAfter: '.',
   },
   authErrors: {
     offline: 'Tundub, et sa oled võrguühenduseta. Kontrolli ühendust ja proovi uuesti.',

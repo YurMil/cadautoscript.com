@@ -475,6 +475,11 @@ export const es: TranslationDict = {
     cancel: 'Cancelar',
     error: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
     signingIn: 'Iniciando sesión…',
+    legalBefore: 'Al continuar, aceptas los ',
+    legalTerms: 'Términos del servicio',
+    legalBetween: ' y confirmas que has leído la ',
+    legalPrivacy: 'Política de privacidad',
+    legalAfter: '.',
   },
   authErrors: {
     offline: 'Parece que no tienes conexión. Comprueba tu red e inténtalo de nuevo.',
