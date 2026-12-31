@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "CAD AutoScript documentation and utility catalog powered by Docusaurus.",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "packageManager": "pnpm@10.33.0",
   "repository": {
     "type": "git",

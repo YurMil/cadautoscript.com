@@ -1,0 +1,10 @@
+[
+  {
+    "location": "/utility-apps/*",
+    "tdm-reservation": 1
+  },
+  {
+    "location": "/mini-games/*",
+    "tdm-reservation": 1
+  }
+]
