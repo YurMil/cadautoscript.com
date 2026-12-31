@@ -22,5 +22,20 @@ export const LEGAL_ENTITY = {
   privacyEmail: '',
 } as const;
 
-/** Bumped whenever the legal texts change in substance. */
-export const LEGAL_LAST_UPDATED = '31 December 2026';
+/** ISO date. Bumped whenever the legal texts change in substance. */
+const LEGAL_LAST_UPDATED_ISO = '2026-12-31';
+
+/**
+ * The "Last updated" date written out for a BCP 47 language tag. The translated
+ * pages under i18n/ pass their own tag (`uk` for the `ua` locale).
+ */
+export const formatLegalDate = (languageTag: string): string =>
+  new Intl.DateTimeFormat(languageTag, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(LEGAL_LAST_UPDATED_ISO));
+
+/** The date as the English (authoritative) pages show it. */
+export const LEGAL_LAST_UPDATED = formatLegalDate('en-GB');
