@@ -1,23 +1,23 @@
 /**
  * The company that operates cadautoscript.com and sells its subscriptions.
  *
- * Shown on every page under /legal/ through <OperatorDetails />. Fill in the
- * empty fields before paid plans are offered: Estonian and EU law require a
- * seller to publish its registry code, address and an e-mail address. Fields
- * left empty are simply not rendered.
+ * Shown on every page under /legal/ through <OperatorDetails />. The details
+ * match the ones the company publishes on https://osmyka.com. Fields left
+ * empty are not rendered: the company is not VAT-registered, so `vatNumber`
+ * stays empty until that changes.
  */
 export const LEGAL_ENTITY = {
   name: 'Osmyka OÜ',
   legalForm: 'private limited company (osaühing)',
   country: 'Estonia',
   /** Estonian Business Register code (registrikood), 8 digits. */
-  registryCode: '',
+  registryCode: '17585915',
   /** Registered address. */
-  address: '',
+  address: 'Heina tn 33, Põhja-Tallinna linnaosa, 10412 Tallinn, Harju maakond, Estonia',
   /** VAT number (KMKR), if registered for VAT. */
   vatNumber: '',
   /** General contact and consumer enquiries. */
-  email: '',
+  email: 'info@osmyka.com',
   /** Privacy requests. Falls back to `email` when empty. */
   privacyEmail: '',
 } as const;
