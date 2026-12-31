@@ -142,13 +142,66 @@ function buildSitemapIndex(origin, sitemapNames, lastmod) {
   );
 }
 
+// Crawlers that collect pages for AI/ML training or AI answer engines. They
+// are kept out of the compiled applications (the WebAssembly engines and their
+// bundles); documentation and catalog pages stay open to them. robots.txt is
+// advisory, so the same reservation is repeated in LICENSE, in
+// /.well-known/tdmrep.json and in the X-Robots-Tag / tdm-reservation headers
+// set in vercel.json.
+const AI_CRAWLERS = [
+  'GPTBot',
+  'ChatGPT-User',
+  'OAI-SearchBot',
+  'ClaudeBot',
+  'Claude-User',
+  'Claude-SearchBot',
+  'anthropic-ai',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Bytespider',
+  'Amazonbot',
+  'meta-externalagent',
+  'FacebookBot',
+  'cohere-ai',
+  'cohere-training-data-crawler',
+  'Diffbot',
+  'ImagesiftBot',
+  'Omgilibot',
+  'DuckAssistBot',
+  'MistralAI-User',
+  'YouBot',
+  'AI2Bot',
+  'Timpibot',
+];
+const AI_PROTECTED_DIRS = ['utility-apps', 'mini-games'];
+
 function buildRobotsTxt(origin) {
-  return (
-    'User-agent: *\n' +
-    'Allow: /\n' +
+  // A crawler obeys only the most specific group that names it, so the admin
+  // rules have to be repeated for the AI group.
+  const adminRules =
     'Disallow: /admin/\n' +
     // Localized copies of the admin SPA (e.g. /ru/admin/) exist too.
-    'Disallow: /*/admin/\n' +
+    'Disallow: /*/admin/\n';
+  const aiRules = AI_PROTECTED_DIRS.map(
+    (dir) => `Disallow: /${dir}/\nDisallow: /*/${dir}/\n`,
+  ).join('');
+  return (
+    '# Compiled applications on this site are proprietary. Use for AI/ML\n' +
+    '# training, text and data mining or automated reimplementation is not\n' +
+    `# permitted. Terms: ${origin}/.well-known/tdmrep.json and the LICENSE file\n` +
+    '# of the source repository.\n' +
+    '\n' +
+    'User-agent: *\n' +
+    'Allow: /\n' +
+    adminRules +
+    '\n' +
+    AI_CRAWLERS.map((name) => `User-agent: ${name}\n`).join('') +
+    adminRules +
+    aiRules +
+    '\n' +
     `Sitemap: ${origin}/sitemap-index.xml\n` +
     `Sitemap: ${origin}/sitemap.xml\n`
   );

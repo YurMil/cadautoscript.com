@@ -3,7 +3,7 @@
 [![Docusaurus](https://img.shields.io/badge/Docusaurus-3.10-green?logo=docusaurus)](https://docusaurus.io/)
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+[![License](https://img.shields.io/badge/License-Proprietary%20(source--available)-red)](LICENSE)
 
 Engineering documentation portal and browser-based utilities for mechanical design, fabrication, QA workflows, and CAD automation. All tools run client-side in Chromium with WebGL 2 and WebAssembly.
 
@@ -318,6 +318,11 @@ AUTH_REDIRECT_URL=http://localhost:3000/auth/callback
 
 ## Contributing
 
+> This is a proprietary, source-available project — see [License](#license).
+> By opening a pull request you agree to the contribution terms in
+> [LICENSE](LICENSE) (Section 6): you keep your copyright, and you grant the
+> owner the right to use and relicense the contribution, including commercially.
+
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/my-feature`
 3. Commit changes: `git commit -m 'Add my feature'`
@@ -389,4 +394,29 @@ needs a device relax it. See `whisper-transcriber` for the reference wiring.
 
 ## License
 
-This project is licensed under the MIT License - see [LICENSE](LICENSE) for details.
+**This project is proprietary and source-available. It is not open source.**
+Copyright (c) 2026 Yurii Milienin. All rights reserved. The full terms are in
+[LICENSE](LICENSE); in short:
+
+- **Allowed:** reading the code here, and using the tools on
+  [cadautoscript.com](https://cadautoscript.com).
+- **Not allowed without written permission:** copying, redistributing, hosting
+  or modifying the code or content, and competing products built from them.
+- **Engines are binary-only.** The compiled applications under
+  `static/utility-apps/` — in particular the WebAssembly CAD parsing and
+  rendering engines of WebSTEP Viewer — may not be downloaded, extracted,
+  embedded, hot-linked or reverse engineered. Their source is not in this
+  repository.
+- **No AI training or automated reuse.** The code, content and binaries may not
+  be used to train or ground machine-learning models, and may not be copied or
+  reimplemented by crawlers, coding assistants or autonomous agents. Rights are
+  reserved for text and data mining (EU Directive 2019/790, Art. 4); the site
+  states this in `robots.txt`, `/.well-known/tdmrep.json` and its response
+  headers.
+- **Third-party software keeps its own license.** Open CASCADE Technology is
+  used under LGPL 2.1 with the Open CASCADE exception; notices ship with the
+  applications that distribute it (for example
+  [`THIRD_PARTY_NOTICES.txt`](static/utility-apps/webstep-viewer/THIRD_PARTY_NOTICES.txt)).
+
+Commercial licensing, embedding and OEM use of the engines are available by
+separate agreement — see Section 7 of [LICENSE](LICENSE).

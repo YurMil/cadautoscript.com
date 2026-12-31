@@ -11,8 +11,8 @@ const STATIC_DIR = path.join(ROOT, 'static');
 const BUILD_DIR = path.join(ROOT, 'build');
 const LOCALES = ['ru', 'ua', 'de', 'es', 'et'];
 // Tiny, and utilities/ shares its prefix with generated /utilities/ pages;
-// not worth a rewrite.
-const KEEP = new Set(['utilities', '.nojekyll']);
+// not worth a rewrite. .well-known/ only matters at the site root.
+const KEEP = new Set(['utilities', '.nojekyll', '.well-known']);
 
 function rewrittenEntries() {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
