@@ -113,6 +113,23 @@
   font-size: 0.85rem;
 }
 
+.legal {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.legal a:hover {
+  color: var(--ifm-color-primary);
+}
+
 @media (max-width: 480px) {
   .modal {
     padding: 1.5rem;

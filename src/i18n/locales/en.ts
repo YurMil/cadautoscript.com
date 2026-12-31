@@ -473,6 +473,11 @@ export const en = {
     cancel: 'Cancel',
     error: 'Unable to sign in. Please try again.',
     signingIn: 'Signing in…',
+    legalBefore: 'By continuing, you agree to the ',
+    legalTerms: 'Terms of Service',
+    legalBetween: ' and acknowledge the ',
+    legalPrivacy: 'Privacy Policy',
+    legalAfter: '.',
   },
   authErrors: {
     offline: 'You appear to be offline. Check your connection and try again.',

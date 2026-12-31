@@ -474,6 +474,11 @@ export const ru: TranslationDict = {
     cancel: 'Отмена',
     error: 'Не удалось войти. Попробуйте ещё раз.',
     signingIn: 'Выполняется вход…',
+    legalBefore: 'Продолжая, вы принимаете ',
+    legalTerms: 'Условия использования',
+    legalBetween: ' и подтверждаете, что ознакомились с ',
+    legalPrivacy: 'Политикой конфиденциальности',
+    legalAfter: '.',
   },
   authErrors: {
     offline: 'Похоже, вы не в сети. Проверьте подключение и попробуйте снова.',

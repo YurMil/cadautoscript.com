@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import type {Provider} from '@supabase/supabase-js';
+import Link from '@docusaurus/Link';
 import {supabase} from '@site/src/lib/supabaseClient';
 import {useAuthModal} from '@site/src/contexts/AuthModalContext';
 import {useI18n} from '@site/src/contexts/I18nContext';
@@ -114,6 +115,20 @@ export default function LoginModal(): React.JSX.Element | null {
           </button>
           {error ? <p className={styles.error}>{error}</p> : null}
         </div>
+        {/* Shown before the sign-in buttons are used, so that creating an
+            account is an informed acceptance of the terms. The legal pages are
+            English only; Link keeps the visitor inside the current locale. */}
+        <p className={styles.legal}>
+          {t('authModal.legalBefore')}
+          <Link to="/legal/terms/" onClick={closeLoginModal}>
+            {t('authModal.legalTerms')}
+          </Link>
+          {t('authModal.legalBetween')}
+          <Link to="/legal/privacy/" onClick={closeLoginModal}>
+            {t('authModal.legalPrivacy')}
+          </Link>
+          {t('authModal.legalAfter')}
+        </p>
       </div>
     </div>
   );
