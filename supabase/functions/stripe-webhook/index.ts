@@ -83,6 +83,16 @@ Deno.serve(async (req: Request) => {
       return permanent ? json({received: true, rejected: error.code}) : json({error: 'database_error'}, 500);
     }
 
+    // The subscription is written, so has_open_stripe_subscription() now
+    // guards the subject and the checkout reservation has done its job.
+    if (event.type === 'checkout.session.completed' && typeof event.data?.object?.id === 'string') {
+      const {error: releaseError} = await adminClient()
+        .from('billing_checkouts')
+        .delete()
+        .eq('stripe_session_id', event.data.object.id);
+      if (releaseError) console.error(`[stripe-webhook] ${event.id}: reservation not released: ${releaseError.message}`);
+    }
+
     return json({received: true});
   } catch (err) {
     console.error('[stripe-webhook]', event.id, err instanceof Error ? err.message : err);

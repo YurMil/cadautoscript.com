@@ -542,6 +542,7 @@ export const es: TranslationDict = {
       not_authenticated: 'Inicia sesión para continuar.',
       plan_unavailable: 'Este plan no está disponible en este momento.',
       already_subscribed: 'Ya existe una suscripción. Usa «Gestionar suscripción» para cambiarla.',
+      checkout_in_progress: 'Ya hay un pago abierto para este plan. Complétalo allí o vuelve a intentarlo en unos minutos.',
       not_workspace_owner: 'Solo el propietario del espacio de trabajo puede comprar un plan para él.',
       workspace_required: 'Elige un espacio de trabajo para el plan Team.',
       no_billing_account: 'Este usuario aún no tiene cuenta de facturación.',

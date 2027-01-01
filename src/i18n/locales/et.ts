@@ -542,6 +542,7 @@ export const et: TranslationDict = {
       not_authenticated: 'Jätkamiseks logi sisse.',
       plan_unavailable: 'See pakett ei ole praegu saadaval.',
       already_subscribed: 'Tellimus on juba olemas. Muuda seda nupuga „Halda tellimust“.',
+      checkout_in_progress: 'Selle paketi makse on juba avatud. Lõpeta see seal või proovi mõne minuti pärast uuesti.',
       not_workspace_owner: 'Tööruumile saab paketti osta ainult selle omanik.',
       workspace_required: 'Vali Team-paketi jaoks tööruum.',
       no_billing_account: 'Sellel kasutajal ei ole veel arvelduskontot.',

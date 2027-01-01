@@ -122,6 +122,51 @@ export function subscriptionToRow(sub: StripeSubscription): {row: SubscriptionRo
   };
 }
 
+/** Statuses after which Stripe will never charge for the subscription again. */
+const FINISHED = new Set(['canceled', 'incomplete_expired']);
+
+/**
+ * Ids of the subscriptions in a Stripe list that can still charge the customer
+ * and so must be cancelled before their account is deleted.
+ */
+export function subscriptionsToCancel(list: Array<{id?: unknown; status?: unknown}> | null | undefined): string[] {
+  return (list ?? [])
+    .filter((sub) => typeof sub.id === 'string' && sub.id.startsWith('sub_'))
+    .filter((sub) => typeof sub.status !== 'string' || !FINISHED.has(sub.status))
+    .map((sub) => sub.id as string);
+}
+
+export type CheckoutHold = {
+  claimed: boolean;
+  id?: string | null;
+  buyer_id?: string | null;
+  plan_id?: string | null;
+  interval?: string | null;
+  session_id?: string | null;
+};
+
+/**
+ * What to do when the subject is already held by another checkout, given what
+ * Stripe says about that checkout's session.
+ *   reuse    send the buyer back to the session they already have open
+ *   replace  the old session can go (expire it if still open), then start anew
+ *   paid     it was paid; the subscription is on its way through the webhook
+ *   wait     somebody else is in the middle of it
+ */
+export function resolveHold(
+  hold: CheckoutHold,
+  session: {status?: unknown; url?: unknown} | null,
+  want: {buyerId: string; plan: string; interval: string},
+): 'reuse' | 'replace' | 'paid' | 'wait' {
+  // No session yet: another request is creating one right now.
+  if (!hold.session_id || !session) return 'wait';
+  if (session.status === 'complete') return 'paid';
+  if (session.status !== 'open') return 'replace';
+  if (hold.buyer_id !== want.buyerId) return 'wait';
+  const same = hold.plan_id === want.plan && hold.interval === want.interval;
+  return same && typeof session.url === 'string' && session.url ? 'reuse' : 'replace';
+}
+
 const encoder = new TextEncoder();
 const toHex = (buffer: ArrayBuffer) =>
   [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');

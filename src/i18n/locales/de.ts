@@ -542,6 +542,7 @@ export const de: TranslationDict = {
       not_authenticated: 'Bitte melden Sie sich an, um fortzufahren.',
       plan_unavailable: 'Dieser Tarif ist derzeit nicht verfügbar.',
       already_subscribed: 'Hier besteht bereits ein Abonnement. Ändern Sie es über „Abonnement verwalten“.',
+      checkout_in_progress: 'Für diesen Tarif ist bereits ein Bezahlvorgang geöffnet. Schließen Sie ihn dort ab oder versuchen Sie es in einigen Minuten erneut.',
       not_workspace_owner: 'Nur der Inhaber des Arbeitsbereichs kann einen Tarif dafür erwerben.',
       workspace_required: 'Wählen Sie einen Arbeitsbereich für den Team-Tarif.',
       no_billing_account: 'Für diesen Nutzer gibt es noch kein Abrechnungskonto.',

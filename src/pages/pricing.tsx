@@ -10,6 +10,7 @@ import {getMyRole, listMyWorkspaces, type Workspace} from '@site/src/shared/work
 import {
   BillingError,
   formatPrice,
+  hasBillingAccount,
   listMySubscriptions,
   listPlanLimits,
   listPrices,
@@ -28,6 +29,7 @@ const KNOWN_ERRORS = new Set([
   'not_authenticated',
   'plan_unavailable',
   'already_subscribed',
+  'checkout_in_progress',
   'not_workspace_owner',
   'workspace_required',
   'no_billing_account',
@@ -44,6 +46,7 @@ export default function PricingPage(): React.JSX.Element {
   const [limits, setLimits] = useState<PlanLimit[]>([]);
   const [loadedSubscriptions, setSubscriptions] = useState<MySubscription[]>([]);
   const [loadedWorkspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [loadedBillingAccount, setBillingAccount] = useState(false);
   const [interval, setBillingInterval] = useState<BillingInterval>('month');
   const [workspaceId, setWorkspaceId] = useState('');
   const [consent, setConsent] = useState(false);
@@ -67,13 +70,16 @@ export default function PricingPage(): React.JSX.Element {
   useEffect(() => {
     if (!isAuthenticated) return undefined;
     let cancelled = false;
-    void Promise.all([listMySubscriptions(), listMyWorkspaces().catch(() => [] as Workspace[])]).then(
-      ([nextSubscriptions, nextWorkspaces]) => {
-        if (cancelled) return;
-        setSubscriptions(nextSubscriptions);
-        setWorkspaces(nextWorkspaces);
-      },
-    );
+    void Promise.all([
+      listMySubscriptions(),
+      listMyWorkspaces().catch(() => [] as Workspace[]),
+      hasBillingAccount(),
+    ]).then(([nextSubscriptions, nextWorkspaces, nextBillingAccount]) => {
+      if (cancelled) return;
+      setSubscriptions(nextSubscriptions);
+      setWorkspaces(nextWorkspaces);
+      setBillingAccount(nextBillingAccount);
+    });
     return () => {
       cancelled = true;
     };
@@ -81,6 +87,10 @@ export default function PricingPage(): React.JSX.Element {
 
   // Data loaded for a previous session must not outlive it.
   const subscriptions = isAuthenticated ? loadedSubscriptions : [];
+  // The portal is where an unpaid, paused or incomplete subscription is fixed
+  // or cancelled, so it is offered to every billing customer, not only to
+  // those whose subscription currently grants access.
+  const canManage = isAuthenticated && (loadedBillingAccount || subscriptions.length > 0);
 
   const ownedWorkspaces = useMemo(
     () => (isAuthenticated ? loadedWorkspaces : []).filter((workspace) => getMyRole(workspace, user?.id) === 'owner'),
@@ -275,7 +285,7 @@ export default function PricingPage(): React.JSX.Element {
           </>
         ) : null}
 
-        {subscriptions.length > 0 ? (
+        {canManage ? (
           <div className={styles.manage}>
             <button
               type="button"

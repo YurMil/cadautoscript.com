@@ -24,7 +24,7 @@ export class StripeError extends Error {
 
 /** Calls the Stripe REST API with the secret key. Never logs the key or the body sent. */
 export async function stripe<T = Record<string, unknown>>(
-  method: 'GET' | 'POST',
+  method: 'GET' | 'POST' | 'DELETE',
   path: string,
   params: Record<string, unknown> = {},
   idempotencyKey?: string,
@@ -32,7 +32,7 @@ export async function stripe<T = Record<string, unknown>>(
   const secretKey = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
   if (!secretKey) throw new StripeError(500, 'STRIPE_SECRET_KEY is not set');
   const form = toForm(params);
-  const url = `https://api.stripe.com/v1/${path}${method === 'GET' && [...form].length ? `?${form}` : ''}`;
+  const url = `https://api.stripe.com/v1/${path}${method !== 'POST' && [...form].length ? `?${form}` : ''}`;
   const response = await fetch(url, {
     method,
     headers: {

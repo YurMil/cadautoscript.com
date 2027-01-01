@@ -540,6 +540,7 @@ export const en = {
       not_authenticated: 'Please sign in to continue.',
       plan_unavailable: 'This plan is not available right now.',
       already_subscribed: 'There is already a subscription here. Use “Manage subscription” to change it.',
+      checkout_in_progress: 'A checkout for this plan is already open. Finish it there, or try again in a few minutes.',
       not_workspace_owner: 'Only the workspace owner can buy a plan for it.',
       workspace_required: 'Choose a workspace for the Team plan.',
       no_billing_account: 'There is no billing account for this user yet.',

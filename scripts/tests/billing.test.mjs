@@ -5,6 +5,8 @@ import crypto from 'node:crypto';
 import {
   lookupKey,
   parseLookupKey,
+  resolveHold,
+  subscriptionsToCancel,
   subscriptionToRow,
   toForm,
   verifyStripeSignature,
@@ -115,4 +117,39 @@ test('skips subscriptions that are not ours or malformed', () => {
   assert.ok('skip' in subscriptionToRow({...base, customer: null}));
   // A non-UUID user id is dropped rather than passed to the database.
   assert.equal(subscriptionToRow({...base, metadata: {user_id: "x'; drop"}}).row.userId, null);
+});
+
+test('only subscriptions that can still charge are cancelled on account deletion', () => {
+  const list = [
+    {id: 'sub_active', status: 'active'},
+    {id: 'sub_unpaid', status: 'unpaid'},
+    {id: 'sub_paused', status: 'paused'},
+    {id: 'sub_incomplete', status: 'incomplete'},
+    {id: 'sub_done', status: 'canceled'},
+    {id: 'sub_never', status: 'incomplete_expired'},
+    {id: 'sub_unknown'},
+    {id: 'cus_not_a_subscription', status: 'active'},
+  ];
+  assert.deepEqual(subscriptionsToCancel(list), ['sub_active', 'sub_unpaid', 'sub_paused', 'sub_incomplete', 'sub_unknown']);
+  assert.deepEqual(subscriptionsToCancel(null), []);
+});
+
+test('a second checkout for a held subject never gets a second payable session', () => {
+  const want = {buyerId: USER, plan: 'pro', interval: 'month'};
+  const hold = {claimed: false, id: 'h', buyer_id: USER, plan_id: 'pro', interval: 'month', session_id: 'cs_1'};
+  const open = {status: 'open', url: 'https://checkout.stripe.com/c/pay/cs_1'};
+
+  // Same buyer, same choice: back to the session they already have.
+  assert.equal(resolveHold(hold, open, want), 'reuse');
+  // A different choice replaces the old session (the caller expires it first).
+  assert.equal(resolveHold(hold, open, {...want, interval: 'year'}), 'replace');
+  assert.equal(resolveHold(hold, open, {...want, plan: 'team'}), 'replace');
+  assert.equal(resolveHold(hold, {status: 'open'}, want), 'replace');
+  // Paid but not yet written by the webhook.
+  assert.equal(resolveHold(hold, {status: 'complete'}, want), 'paid');
+  assert.equal(resolveHold(hold, {status: 'expired'}, want), 'replace');
+  // Another owner of the same workspace is paying right now.
+  assert.equal(resolveHold({...hold, buyer_id: WS}, open, want), 'wait');
+  // Another request is still creating its session.
+  assert.equal(resolveHold({...hold, session_id: null}, null, want), 'wait');
 });

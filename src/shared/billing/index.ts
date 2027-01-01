@@ -99,6 +99,16 @@ export async function listMySubscriptions(): Promise<MySubscription[]> {
     }));
 }
 
+/**
+ * Whether the caller has a billing account at Stripe. This, not a subscription
+ * that currently grants access, decides whether the billing portal is offered:
+ * someone whose subscription is unpaid or paused needs the portal most.
+ */
+export async function hasBillingAccount(): Promise<boolean> {
+  const {data, error} = await supabase.rpc('has_billing_account');
+  return !error && data === true;
+}
+
 /** Creates a Checkout session and returns the Stripe URL to send the buyer to. */
 export async function startCheckout(input: {
   plan: PaidPlan;
