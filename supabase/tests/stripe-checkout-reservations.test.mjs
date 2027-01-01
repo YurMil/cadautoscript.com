@@ -168,8 +168,32 @@ check(
      + (select count(*) from public.subscriptions where workspace_id is not null)::int as n`)).rows[0].n === 0,
 );
 
-// Cleanup follows the account
-await db.exec(`delete from auth.users where id = '${U.buyer}'`);
-check('deleting the account removes its reservations', (await count()) === 0);
+// An account cannot be deleted while a checkout started from it is reserved
+await db.exec(migration('20270101030000_stripe_account_deletion_guard.sql'));
+await db.exec(migration('20270101030000_stripe_account_deletion_guard.sql'));
+const WS2 = '00000000-0000-4000-8000-0000000000f2';
+await db.exec(`
+  delete from public.billing_checkouts;
+  insert into public.workspaces (id, name, created_by) values ('${WS2}', 'Other team', '${U.other}');
+`);
+const deleteUser = (who) => db.query('delete from auth.users where id = $1', [U[who]]);
+const userExists = async (who) =>
+  (await db.query('select count(*)::int n from auth.users where id = $1', [U[who]])).rows[0].n === 1;
+await claim({user: U.buyer});
+await fails('not while their checkout is being created', () => deleteUser('buyer'), /account_has_billing/);
+await asService(`update public.billing_checkouts set stripe_session_id = 'cs_test_acc' where user_id = $1`, [U.buyer]);
+await fails('not while their checkout session is open', () => deleteUser('buyer'), /account_has_billing/);
+await asService(`delete from public.billing_checkouts`);
+// The buyer of a workspace checkout is held too, whoever's workspace it is.
+await claim({plan: 'team', ws: WS2});
+await fails('not while they are buying for a workspace', () => deleteUser('buyer'), /account_has_billing/);
+check('the account is still there', await userExists('buyer'));
+await deleteUser('other');
+check('an account with no reservation is not held back', !(await userExists('other')));
+// A lapsed hold that never reached Stripe does not stand in the way.
+await asService(`update public.billing_checkouts set expires_at = now() - interval '1 second'`);
+await deleteUser('buyer');
+check('once nothing is reserved the account can be deleted', !(await userExists('buyer')));
+check('and the lapsed reservation goes with it', (await count()) === 0);
 
 console.log(`stripe-checkout-reservations: ${passed} checks passed`);
