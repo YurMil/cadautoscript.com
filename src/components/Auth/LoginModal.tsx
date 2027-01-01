@@ -5,6 +5,7 @@ import {supabase} from '@site/src/lib/supabaseClient';
 import {useAuthModal} from '@site/src/contexts/AuthModalContext';
 import {useI18n} from '@site/src/contexts/I18nContext';
 import {getAuthRedirectUrl, rememberReturnTo} from '@site/src/utils/authRedirect';
+import {rememberTermsAcceptance} from '@site/src/shared/legal/termsAcceptance';
 import styles from './LoginModal.module.css';
 import {authErrorMessageKey, classifyAuthError} from '../../lib/authErrors';
 import {logger} from '../../lib/logger';
@@ -52,7 +53,7 @@ const providers: Array<{provider: Provider; labelKey: string; className: string;
 
 export default function LoginModal(): React.JSX.Element | null {
   const {isOpen, closeLoginModal} = useAuthModal();
-  const {t} = useI18n();
+  const {t, locale} = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [pendingProvider, setPendingProvider] = useState<Provider | null>(null);
 
@@ -65,6 +66,8 @@ export default function LoginModal(): React.JSX.Element | null {
     setPendingProvider(provider);
     try {
       rememberReturnTo();
+      // Pressing the button is the acceptance the line below describes.
+      rememberTermsAcceptance(locale);
       const redirectTo = getAuthRedirectUrl();
       const {error: signInError} = await supabase.auth.signInWithOAuth({
         provider,
