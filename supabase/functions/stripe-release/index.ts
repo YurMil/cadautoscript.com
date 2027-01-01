@@ -25,6 +25,10 @@ Deno.serve(async (req: Request) => {
 
     const admin = adminClient();
     const subscriptionIds = new Set<string>();
+    // Reservations of checkouts that were paid. Until the webhook writes the
+    // subscription they are all that keeps the workspace from being deleted,
+    // so they are released last, once the cancellation is on record.
+    const paidCheckouts: Array<{id: string; sessionId: string}> = [];
 
     // Checkouts first, so that nothing new can be paid while the rest is undone.
     const {data: checkouts, error: checkoutError} = await admin
@@ -38,9 +42,17 @@ Deno.serve(async (req: Request) => {
     if ((checkouts ?? []).some((checkout) => isPendingHold(checkout))) {
       return json({error: 'checkout_in_progress'}, 409);
     }
+    const releaseCheckout = async (id: string, sessionId: string | null) => {
+      // Matched on the session as read: a reservation that has changed since
+      // then stays, and the deletion is refused until the next attempt.
+      const release = admin.from('billing_checkouts').delete().eq('id', id);
+      const {error} = await (sessionId ? release.eq('stripe_session_id', sessionId) : release.is('stripe_session_id', null));
+      if (error) throw error;
+    };
     for (const checkout of checkouts ?? []) {
-      if (checkout.stripe_session_id) {
-        const path = `checkout/sessions/${encodeURIComponent(checkout.stripe_session_id as string)}`;
+      const sessionId = (checkout.stripe_session_id as string | null) ?? null;
+      if (sessionId) {
+        const path = `checkout/sessions/${encodeURIComponent(sessionId)}`;
         const session = await stripe<{status?: string; subscription?: string | {id?: string} | null}>('GET', path);
         if (session.status === 'open') {
           await stripe('POST', `${path}/expire`);
@@ -48,15 +60,11 @@ Deno.serve(async (req: Request) => {
           // Paid a moment ago; the webhook may not have written it yet.
           const paidFor = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
           if (paidFor) subscriptionIds.add(paidFor);
+          paidCheckouts.push({id: checkout.id as string, sessionId});
+          continue;
         }
       }
-      // Matched on the session as read above: a reservation that has changed
-      // since then stays, and the deletion is refused until the next attempt.
-      const release = admin.from('billing_checkouts').delete().eq('id', checkout.id as string);
-      const {error: releaseError} = await (checkout.stripe_session_id
-        ? release.eq('stripe_session_id', checkout.stripe_session_id as string)
-        : release.is('stripe_session_id', null));
-      if (releaseError) throw releaseError;
+      await releaseCheckout(checkout.id as string, sessionId);
     }
 
     const {data: rows, error: rowsError} = await admin
@@ -92,6 +100,10 @@ Deno.serve(async (req: Request) => {
       });
       if (error) throw error;
     }
+
+    // Every subscription is cancelled and recorded. A failure above leaves
+    // these in place, so the workspace stays guarded and the call can be retried.
+    for (const paid of paidCheckouts) await releaseCheckout(paid.id, paid.sessionId);
 
     return json({ok: true});
   } catch (err) {
