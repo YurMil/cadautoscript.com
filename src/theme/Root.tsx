@@ -67,32 +67,12 @@ function LocalizedBlogNoindex() {
   );
 }
 
-/**
- * The legal pages exist in English only (the authoritative version), so the
- * copies Docusaurus serves under /ru/, /de/ and the other locales are
- * duplicates. Keep them reachable for readers, out of the index.
- */
-function LocalizedLegalNoindex() {
-  const {i18n} = useDocusaurusContext();
-  const {pathname} = useLocation();
-  const isLegalRoute = /(^|\/)legal(\/|$)/.test(pathname);
-  if (i18n.currentLocale === i18n.defaultLocale || !isLegalRoute) {
-    return null;
-  }
-  return (
-    <Head>
-      <meta name="robots" content="noindex" />
-    </Head>
-  );
-}
-
 export default function RootWrapper(props: Props) {
   return (
     <AuthModalProvider>
       <UserSettingsProvider>
         <I18nBridge>
           <LocalizedBlogNoindex />
-          <LocalizedLegalNoindex />
           <Root {...props} />
           <LoginModal />
           <Suspense fallback={null}>
