@@ -35,7 +35,6 @@ $$;
 
 revoke execute on function public.guard_workspace_billing() from public, anon, authenticated;
 
-drop trigger if exists workspaces_guard_billing on public.workspaces;
-create trigger workspaces_guard_billing
+create or replace trigger workspaces_guard_billing
   before delete on public.workspaces
   for each row execute function public.guard_workspace_billing();
