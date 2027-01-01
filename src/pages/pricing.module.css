@@ -1,0 +1,146 @@
+.main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+}
+
+.intro {
+  font-size: 1.05rem;
+  opacity: 0.85;
+  max-width: 44rem;
+}
+
+.notice {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+}
+
+.noticeSuccess {
+  border-color: var(--ifm-color-success);
+}
+
+.noticeError {
+  border-color: var(--ifm-color-danger);
+  color: var(--ifm-color-danger);
+}
+
+.toggle {
+  display: inline-flex;
+  margin: 1.5rem 0 0;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.toggle button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--ifm-color-primary);
+  color: var(--ifm-font-color-base-inverse);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-surface-color);
+}
+
+.cardCurrent {
+  border-color: var(--ifm-color-primary);
+}
+
+.planName {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.planFor {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.price {
+  margin: 1rem 0 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pricePer {
+  font-size: 0.9rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.limits {
+  margin: 1.25rem 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  flex: 1;
+  align-content: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.field select {
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: var(--ifm-background-color);
+  color: inherit;
+}
+
+.consent {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 1.75rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 46rem;
+}
+
+.consent input {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+}
+
+.small {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  opacity: 0.75;
+  max-width: 46rem;
+}
+
+.manage {
+  margin-top: 1.5rem;
+}
