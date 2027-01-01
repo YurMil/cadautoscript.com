@@ -167,6 +167,36 @@ export function resolveHold(
   return same && typeof session.url === 'string' && session.url ? 'reuse' : 'replace';
 }
 
+/**
+ * Brings the database in line with Stripe for one subscription, safely against
+ * another request doing the same at the same moment.
+ *
+ * Reading Stripe and writing the database are two steps, so two overlapping
+ * requests can write in the opposite order to the one they read in, and the
+ * older state would win. So after every write the state is read again: the
+ * request only finishes once Stripe still says what it has just written.
+ * Whichever request writes last has therefore checked its write against
+ * Stripe afterwards, and corrected it if it was stale.
+ *
+ * Returns false if the state was still changing after maxWrites writes; the
+ * caller should then fail so the delivery is retried.
+ */
+export async function reconcile<T>(
+  read: () => Promise<T>,
+  write: (state: T) => Promise<void>,
+  maxWrites = 3,
+): Promise<boolean> {
+  let written: string | null = null;
+  for (let writes = 0; ; writes += 1) {
+    const state = await read();
+    const key = JSON.stringify(state);
+    if (key === written) return true;
+    if (writes >= maxWrites) return false;
+    await write(state);
+    written = key;
+  }
+}
+
 const encoder = new TextEncoder();
 const toHex = (buffer: ArrayBuffer) =>
   [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');

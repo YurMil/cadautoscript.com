@@ -166,7 +166,15 @@ export async function removeMember(workspaceId: string, userId: string): Promise
 }
 
 export async function deleteWorkspace(workspaceId: string): Promise<void> {
-  const {error} = await supabase.rpc('delete_workspace', {p_workspace: workspaceId});
+  const remove = () => supabase.rpc('delete_workspace', {p_workspace: workspaceId});
+  let {error} = await remove();
+  // The database refuses while Stripe could still charge for the workspace:
+  // an open checkout or a running Team subscription. End those first.
+  if (error?.message.includes('workspace_has_billing')) {
+    const released = await supabase.functions.invoke('stripe-release', {body: {workspaceId}});
+    if (released.error) fail('deleteWorkspace', released.error.message);
+    ({error} = await remove());
+  }
   if (error) fail('deleteWorkspace', error.message);
 }
 

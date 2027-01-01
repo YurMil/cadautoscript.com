@@ -137,9 +137,38 @@ check(
 check('yet the billing account is still reported', (await hasAccount('buyer')) === true);
 await fails('anon cannot ask', () => run('anon', null, 'select public.has_billing_account()'), /permission denied/);
 
-// Cleanup follows the account and the workspace
-await db.exec(`delete from public.workspaces where id = '${WS}'`);
-check('deleting a workspace removes its reservation', (await asService(`select count(*)::int n from public.billing_checkouts where workspace_id is not null`))[0].n === 0);
+// A workspace cannot be deleted while Stripe could still charge for it
+await db.exec(migration('20270101020000_stripe_workspace_deletion_guard.sql'));
+await db.exec(migration('20270101020000_stripe_workspace_deletion_guard.sql'));
+await db.exec(`
+  insert into public.workspace_members (workspace_id, user_id, role, display_name)
+    values ('${WS}', '${U.buyer}', 'owner', 'Buyer');
+`);
+const deleteWs = () => asUser('buyer', 'select public.delete_workspace($1)', [WS]);
+const wsExists = async () => (await db.query('select count(*)::int n from public.workspaces where id = $1', [WS])).rows[0].n === 1;
+await fails('not while a checkout is being created', deleteWs, /workspace_has_billing/);
+await asService(`update public.billing_checkouts set stripe_session_id = 'cs_test_ws' where workspace_id = $1`, [WS]);
+await fails('not while a checkout session is open', deleteWs, /workspace_has_billing/);
+await asService(`delete from public.billing_checkouts where workspace_id = $1`, [WS]);
+await asService(`select public.apply_stripe_subscription('sub_W','cus_1','team','active',null,false,null,'${WS}')`);
+await fails('not while a Team subscription is running', deleteWs, /workspace_has_billing/);
+await asService(`select public.apply_stripe_subscription('sub_W','cus_1','team','unpaid',null,false)`);
+await fails('not while it is unpaid either: Stripe may still collect', deleteWs, /workspace_has_billing/);
+await fails('the guard also covers a direct delete', () => db.query('delete from public.workspaces where id = $1', [WS]), /workspace_has_billing/);
+check('the workspace is still there', await wsExists());
+// A lapsed hold that never reached Stripe does not stand in the way.
+await asService(`select public.apply_stripe_subscription('sub_W','cus_1','team','canceled',null,false)`);
+await claim({plan: 'team', ws: WS});
+await asService(`update public.billing_checkouts set expires_at = now() - interval '1 second' where workspace_id = $1`, [WS]);
+await deleteWs();
+check('once the subscription is canceled the owner can delete it', !(await wsExists()));
+check(
+  'and its reservation and subscription rows go with it',
+  (await db.query(`select (select count(*) from public.billing_checkouts where workspace_id is not null)::int
+     + (select count(*) from public.subscriptions where workspace_id is not null)::int as n`)).rows[0].n === 0,
+);
+
+// Cleanup follows the account
 await db.exec(`delete from auth.users where id = '${U.buyer}'`);
 check('deleting the account removes its reservations', (await count()) === 0);
 

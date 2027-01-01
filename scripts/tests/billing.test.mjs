@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import {
   lookupKey,
   parseLookupKey,
+  reconcile,
   resolveHold,
   subscriptionsToCancel,
   subscriptionToRow,
@@ -152,4 +153,66 @@ test('a second checkout for a held subject never gets a second payable session',
   assert.equal(resolveHold({...hold, buyer_id: WS}, open, want), 'wait');
   // Another request is still creating its session.
   assert.equal(resolveHold({...hold, session_id: null}, null, want), 'wait');
+});
+
+test('an overlapping webhook cannot leave an older state in the database', async () => {
+  // Request A read "active" before the cancellation; request B has since
+  // written "canceled". A now writes its stale state, then must notice.
+  let stripeState = 'active';
+  let database = null;
+  const reads = [];
+  const a = reconcile(
+    async () => {
+      reads.push(stripeState);
+      const seen = stripeState;
+      // After A's first read Stripe moves on and B writes the new state.
+      if (reads.length === 1) {
+        stripeState = 'canceled';
+        database = 'canceled';
+      }
+      return {status: seen};
+    },
+    async (state) => {
+      database = state.status;
+    },
+  );
+  assert.equal(await a, true);
+  assert.equal(database, 'canceled');
+  assert.deepEqual(reads, ['active', 'canceled', 'canceled']);
+});
+
+test('a quiet subscription costs one write and one confirming read', async () => {
+  let writes = 0;
+  let reads = 0;
+  const settled = await reconcile(
+    async () => {
+      reads += 1;
+      return {status: 'active'};
+    },
+    async () => {
+      writes += 1;
+    },
+  );
+  assert.deepEqual([settled, writes, reads], [true, 1, 2]);
+});
+
+test('a subscription that never settles is handed back for a retry', async () => {
+  let n = 0;
+  let writes = 0;
+  const settled = await reconcile(
+    async () => ({n: (n += 1)}),
+    async () => {
+      writes += 1;
+    },
+  );
+  assert.deepEqual([settled, writes], [false, 3]);
+});
+
+test('a failed write is not swallowed', async () => {
+  await assert.rejects(
+    reconcile(async () => ({status: 'active'}), async () => {
+      throw new Error('database down');
+    }),
+    /database down/,
+  );
 });
