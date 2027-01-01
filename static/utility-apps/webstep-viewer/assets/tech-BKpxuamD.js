@@ -1,0 +1,1 @@
+const e={volumeReliable:4,failed:16},a={probable:2},t=["h","b","c","tw","tf","t","r","r1","slope","d","otherB","otherC","length"],i=["area","centreX","centreY","ix","iy","ixy","principalMax","principalMin","principalAngle"];export{e as T,i as a,t as b,a as c};
