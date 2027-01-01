@@ -5,7 +5,7 @@
 // workspace_has_billing. Only the workspace owner may call it. It expires an
 // open Checkout session, cancels the subscription immediately and writes the
 // result to the database, after which the deletion goes through.
-import {isUuid, subscriptionToRow, subscriptionsToCancel} from '../_shared/billing.ts';
+import {isPendingHold, isUuid, subscriptionToRow, subscriptionsToCancel} from '../_shared/billing.ts';
 import {adminClient, corsHeaders, getCaller, json, stripe, StripeError} from '../_shared/stripe.ts';
 
 Deno.serve(async (req: Request) => {
@@ -29,9 +29,15 @@ Deno.serve(async (req: Request) => {
     // Checkouts first, so that nothing new can be paid while the rest is undone.
     const {data: checkouts, error: checkoutError} = await admin
       .from('billing_checkouts')
-      .select('id, stripe_session_id')
+      .select('id, stripe_session_id, expires_at')
       .eq('workspace_id', workspaceId);
     if (checkoutError) throw checkoutError;
+    // A checkout request is creating its session right now. Its reservation
+    // keeps the workspace from being deleted under it, so it stays, and the
+    // owner has to try again once that checkout can be expired.
+    if ((checkouts ?? []).some((checkout) => isPendingHold(checkout))) {
+      return json({error: 'checkout_in_progress'}, 409);
+    }
     for (const checkout of checkouts ?? []) {
       if (checkout.stripe_session_id) {
         const path = `checkout/sessions/${encodeURIComponent(checkout.stripe_session_id as string)}`;
@@ -44,7 +50,12 @@ Deno.serve(async (req: Request) => {
           if (paidFor) subscriptionIds.add(paidFor);
         }
       }
-      const {error: releaseError} = await admin.from('billing_checkouts').delete().eq('id', checkout.id as string);
+      // Matched on the session as read above: a reservation that has changed
+      // since then stays, and the deletion is refused until the next attempt.
+      const release = admin.from('billing_checkouts').delete().eq('id', checkout.id as string);
+      const {error: releaseError} = await (checkout.stripe_session_id
+        ? release.eq('stripe_session_id', checkout.stripe_session_id as string)
+        : release.is('stripe_session_id', null));
       if (releaseError) throw releaseError;
     }
 

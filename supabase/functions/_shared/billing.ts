@@ -168,6 +168,21 @@ export function resolveHold(
 }
 
 /**
+ * True while a reservation belongs to a checkout request that has not attached
+ * its Stripe session yet and may still do so. Such a reservation must be left
+ * alone: taking it away would leave that request's session tracked by nobody.
+ */
+export function isPendingHold(
+  checkout: {stripe_session_id?: unknown; expires_at?: unknown},
+  now: number = Date.now(),
+): boolean {
+  if (checkout.stripe_session_id) return false;
+  const expires = typeof checkout.expires_at === 'string' ? Date.parse(checkout.expires_at) : NaN;
+  // An unreadable expiry is treated as pending: refusing is the safe side.
+  return Number.isNaN(expires) || expires > now;
+}
+
+/**
  * Brings the database in line with Stripe for one subscription, safely against
  * another request doing the same at the same moment.
  *

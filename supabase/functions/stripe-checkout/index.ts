@@ -49,12 +49,17 @@ Deno.serve(async (req: Request) => {
       subject = {userId: user.id, workspaceId: null};
     }
 
-    const {data: alreadyOpen, error: openError} = await admin.rpc('has_open_stripe_subscription', {
-      p_user_id: subject.userId,
-      p_workspace_id: subject.workspaceId,
-    });
-    if (openError) throw openError;
-    if (alreadyOpen === true) return json({error: 'already_subscribed'}, 409);
+    const hasOpenSubscription = async (): Promise<boolean> => {
+      const {data, error} = await admin.rpc('has_open_stripe_subscription', {
+        p_user_id: subject.userId,
+        p_workspace_id: subject.workspaceId,
+      });
+      if (error) throw error;
+      return data === true;
+    };
+    // Checked again once the subject is held; this early answer only spares
+    // the Stripe calls below.
+    if (await hasOpenSubscription()) return json({error: 'already_subscribed'}, 409);
 
     const prices = await stripe<{data: Array<{id: string}>}>('GET', 'prices', {
       lookup_keys: [lookupKey(plan, interval)],
@@ -136,6 +141,17 @@ Deno.serve(async (req: Request) => {
     }
     holdId = hold.id as string;
 
+    // The first check ran before the subject was held. A checkout paid in
+    // between has written its subscription and released its reservation, which
+    // is why this claim went through. Holding the subject, the answer is final:
+    // a reservation is only released by the webhook after the subscription is
+    // written.
+    if (await hasOpenSubscription()) {
+      const {error: dropError} = await admin.from('billing_checkouts').delete().eq('id', holdId);
+      if (dropError) throw dropError;
+      return json({error: 'already_subscribed'}, 409);
+    }
+
     const metadata = {
       plan_id: plan,
       user_id: user.id,
@@ -163,11 +179,19 @@ Deno.serve(async (req: Request) => {
     // From here the reservation stands for the session until Stripe says it is
     // paid or expired.
     const expiresAt = new Date((session.expires_at ?? Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS) * 1000);
-    const {error: attachError} = await admin
+    const {data: attachedRows, error: attachError} = await admin
       .from('billing_checkouts')
       .update({stripe_session_id: session.id, expires_at: expiresAt.toISOString()})
-      .eq('id', holdId);
+      .eq('id', holdId)
+      .select('id');
     if (attachError) throw attachError;
+    // The reservation is gone: the hold lapsed and was taken over. Nothing
+    // tracks this session, so it must not be payable.
+    if (!attachedRows?.length) {
+      await stripe('POST', `checkout/sessions/${encodeURIComponent(session.id)}/expire`);
+      sessionId = null;
+      return json({error: 'checkout_in_progress'}, 409);
+    }
     attached = true;
 
     return json({url: session.url});

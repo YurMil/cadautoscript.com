@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
+  isPendingHold,
   lookupKey,
   parseLookupKey,
   reconcile,
@@ -153,6 +154,22 @@ test('a second checkout for a held subject never gets a second payable session',
   assert.equal(resolveHold({...hold, buyer_id: WS}, open, want), 'wait');
   // Another request is still creating its session.
   assert.equal(resolveHold({...hold, session_id: null}, null, want), 'wait');
+});
+
+test('a reservation whose session is still being created is left alone', () => {
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  const later = '2027-01-01T12:01:00Z';
+  const earlier = '2027-01-01T11:59:00Z';
+
+  // No session yet and the hold has not lapsed: the request is still running.
+  assert.equal(isPendingHold({stripe_session_id: null, expires_at: later}, now), true);
+  // Lapsed without a session: that request is gone.
+  assert.equal(isPendingHold({stripe_session_id: null, expires_at: earlier}, now), false);
+  // With a session the reservation can be dealt with through Stripe.
+  assert.equal(isPendingHold({stripe_session_id: 'cs_test_1', expires_at: later}, now), false);
+  // An expiry that cannot be read is not a reason to take the hold away.
+  assert.equal(isPendingHold({stripe_session_id: null}, now), true);
+  assert.equal(isPendingHold({stripe_session_id: null, expires_at: 'soon'}, now), true);
 });
 
 test('an overlapping webhook cannot leave an older state in the database', async () => {
