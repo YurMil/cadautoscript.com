@@ -87,10 +87,15 @@ export default function PricingPage(): React.JSX.Element {
 
   // Data loaded for a previous session must not outlive it.
   const subscriptions = isAuthenticated ? loadedSubscriptions : [];
+  // The list can hold subscriptions that are not the viewer's own: a member
+  // reads their workspace's, and an administrator reads everybody's.
+  const personalPlan =
+    (user?.id ? subscriptions.find((subscription) => subscription.userId === user.id)?.planId : null) ?? null;
   // The portal is where an unpaid, paused or incomplete subscription is fixed
   // or cancelled, so it is offered to every billing customer, not only to
-  // those whose subscription currently grants access.
-  const canManage = isAuthenticated && (loadedBillingAccount || subscriptions.length > 0);
+  // those whose subscription currently grants access. It belongs to whoever
+  // pays, so somebody else's subscription does not open it.
+  const canManage = isAuthenticated && (loadedBillingAccount || personalPlan !== null);
 
   const ownedWorkspaces = useMemo(
     () => (isAuthenticated ? loadedWorkspaces : []).filter((workspace) => getMyRole(workspace, user?.id) === 'owner'),
@@ -155,7 +160,6 @@ export default function PricingPage(): React.JSX.Element {
       // An unknown limit key resolves to itself; leave it out instead of showing it.
       .filter((line) => !line.text.startsWith('pricing.limits.'));
 
-  const personalPlan = subscriptions.find((subscription) => subscription.userId)?.planId ?? null;
   const isCurrent = (plan: PaidPlan) =>
     plan === 'team'
       ? subscriptions.some((subscription) => subscription.workspaceId === selectedWorkspaceId && subscription.planId === 'team')
